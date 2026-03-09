@@ -20,6 +20,13 @@ from omnimemory.models.crawl.model_document_indexed_event import (
 from omnimemory.models.crawl.model_document_removed_event import (
     ModelDocumentRemovedEvent,
 )
+from omnimemory.models.crawl.model_entities_extracted_event import (
+    ModelEntitiesExtractedEvent,
+    ModelEntityRecord,
+)
+from omnimemory.models.crawl.model_entity_extraction_failed_event import (
+    ModelEntityExtractionFailedEvent,
+)
 from omnimemory.models.crawl.types import TriggerSource
 
 __all__ = [
@@ -29,5 +36,8 @@ __all__ = [
     "ModelDocumentDiscoveredEvent",
     "ModelDocumentIndexedEvent",
     "ModelDocumentRemovedEvent",
+    "ModelEntitiesExtractedEvent",
+    "ModelEntityExtractionFailedEvent",
+    "ModelEntityRecord",
     "TriggerSource",
 ]
