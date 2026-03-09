@@ -50,3 +50,15 @@ files:
     allowed_rules:
       - "net-client"
       - "file-io"
+
+  - path: "src/omnimemory/nodes/node_langextract_effect/clients/client_langextract.py"
+    reason: "LangExtract effect client: langextract library makes LLM API calls via OpenAI-compatible
+      endpoint; file-io used for idempotency cache"
+    allowed_rules:
+      - "net-client"
+      - "file-io"
+
+  - path: "src/omnimemory/nodes/node_langextract_effect/handler_langextract.py"
+    reason: "LangExtract handler reads source files from filesystem for entity extraction"
+    allowed_rules:
+      - "file-io"
