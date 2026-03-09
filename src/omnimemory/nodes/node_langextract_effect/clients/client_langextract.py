@@ -27,7 +27,7 @@ from typing import TYPE_CHECKING
 if TYPE_CHECKING:
     pass
 
-from omnimemory.models.crawl.model_entities_extracted_event import ModelEntityRecord
+from omnimemory.models.crawl.model_entity_record import ModelEntityRecord
 
 __all__ = [
     "ClientLangExtract",
@@ -235,7 +235,7 @@ def _parse_result(
 
             records.append(
                 ModelEntityRecord(
-                    entity_type=mapped_type,  # type: ignore[arg-type]
+                    entity_type=mapped_type,
                     text=raw_text,
                     start_char=start_char,
                     end_char=end_char,

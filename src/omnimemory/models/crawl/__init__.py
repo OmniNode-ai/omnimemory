@@ -22,11 +22,11 @@ from omnimemory.models.crawl.model_document_removed_event import (
 )
 from omnimemory.models.crawl.model_entities_extracted_event import (
     ModelEntitiesExtractedEvent,
-    ModelEntityRecord,
 )
 from omnimemory.models.crawl.model_entity_extraction_failed_event import (
     ModelEntityExtractionFailedEvent,
 )
+from omnimemory.models.crawl.model_entity_record import ModelEntityRecord
 from omnimemory.models.crawl.types import TriggerSource
 
 __all__ = [

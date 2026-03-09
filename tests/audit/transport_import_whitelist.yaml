@@ -59,8 +59,8 @@ files:
       - httpx
 
   - path: "src/omnimemory/nodes/node_langextract_effect/clients/client_langextract.py"
-    reason: "LangExtract effect client uses langextract library for LLM-powered entity extraction;
-      expected I/O boundary"
+    reason: "LangExtract effect client uses langextract library for LLM-powered entity extraction; expected
+      I/O boundary"
     allowed_modules:
       - langextract
 

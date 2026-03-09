@@ -51,6 +51,10 @@ EXPECTED_EXPIRE_MEMORY = "onex.cmd.omnimemory.expire-memory.v1"
 # filesystem_crawler_effect
 EXPECTED_CRAWL_TICK = "onex.cmd.omnimemory.crawl-tick.v1"
 
+# langextract_effect (subscribes to same document topics as kreuzberg)
+EXPECTED_DOCUMENT_DISCOVERED = "onex.evt.omnimemory.document-discovered.v1"
+EXPECTED_DOCUMENT_CHANGED = "onex.evt.omnimemory.document-changed.v1"
+
 EXPECTED_SUBSCRIBE_TOPICS = {
     EXPECTED_INTENT_CLASSIFIED,
     EXPECTED_INTENT_QUERY_REQUESTED,
@@ -59,6 +63,8 @@ EXPECTED_SUBSCRIBE_TOPICS = {
     EXPECTED_ARCHIVE_MEMORY,
     EXPECTED_EXPIRE_MEMORY,
     EXPECTED_CRAWL_TICK,
+    EXPECTED_DOCUMENT_DISCOVERED,
+    EXPECTED_DOCUMENT_CHANGED,
 }
 
 # =============================================================================
@@ -73,6 +79,7 @@ EXPECTED_DISPATCH_MAP = {
     "memory_storage": "onex.evt.omnimemory.memory-stored.v1",
     "memory_lifecycle": "onex.evt.omnimemory.memory-expired.v1",
     "filesystem_crawler": "onex.evt.omnimemory.document-discovered.v1",
+    "langextract": "onex.evt.omnimemory.entities-extracted.v1",
 }
 
 # =============================================================================
@@ -104,6 +111,9 @@ EXPECTED_ALL_PUBLISH_TOPICS = {
     "onex.evt.omnimemory.document-changed.v1",
     "onex.evt.omnimemory.document-removed.v1",
     "onex.evt.omnimemory.document-indexed.v1",
+    # langextract_effect (parallel entity extraction pipeline)
+    "onex.evt.omnimemory.entities-extracted.v1",
+    "onex.evt.omnimemory.entity-extraction-failed.v1",
 }
 
 
@@ -116,10 +126,14 @@ EXPECTED_ALL_PUBLISH_TOPICS = {
 class TestCollectSubscribeTopics:
     """Validate contract-driven subscribe topic collection."""
 
-    def test_returns_exactly_seven_topics(self) -> None:
-        """All omnimemory nodes declare 7 subscribe topics total."""
+    def test_returns_exactly_nine_topics(self) -> None:
+        """All omnimemory nodes declare 9 subscribe topics total.
+
+        7 original + 2 new from langextract_effect
+        (document-discovered.v1 and document-changed.v1).
+        """
         topics = collect_subscribe_topics_from_contracts()
-        assert len(topics) == 7
+        assert len(topics) == 9
 
     def test_contains_intent_classified_topic(self) -> None:
         """Intent classified topic from intent_event_consumer_effect."""
@@ -469,9 +483,19 @@ class TestNodePackageRegistry:
             in _OMNIMEMORY_EVENT_BUS_NODE_PACKAGES
         )
 
-    def test_exactly_seven_packages(self) -> None:
-        """Exactly 7 omnimemory nodes have event_bus enabled."""
-        assert len(_OMNIMEMORY_EVENT_BUS_NODE_PACKAGES) == 7
+    def test_contains_langextract_effect(self) -> None:
+        """langextract_effect must be in the package list."""
+        assert (
+            "omnimemory.nodes.node_langextract_effect"
+            in _OMNIMEMORY_EVENT_BUS_NODE_PACKAGES
+        )
+
+    def test_exactly_eight_packages(self) -> None:
+        """Exactly 8 omnimemory nodes have event_bus enabled.
+
+        7 original + langextract_effect (parallel entity extraction pipeline).
+        """
+        assert len(_OMNIMEMORY_EVENT_BUS_NODE_PACKAGES) == 8
 
 
 # =============================================================================

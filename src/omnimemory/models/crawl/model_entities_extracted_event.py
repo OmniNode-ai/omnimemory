@@ -2,7 +2,7 @@
 # SPDX-License-Identifier: MIT
 
 # Copyright (c) 2025 OmniNode Team
-"""Entity extraction output event models for the LangExtract pipeline."""
+"""Entities extracted event model for the LangExtract pipeline."""
 
 from __future__ import annotations
 
@@ -12,24 +12,9 @@ from uuid import UUID, uuid4
 
 from pydantic import BaseModel, ConfigDict, Field
 
+from omnimemory.models.crawl.model_entity_record import ModelEntityRecord
 
-class ModelEntityRecord(BaseModel):
-    """A single extracted entity from a document.
-
-    Represents one unit of structured information identified by the
-    LangExtract node — a code entity, concept, relationship, or ticket
-    reference.
-
-    All fields are frozen; this record is immutable after construction.
-    """
-
-    model_config = ConfigDict(frozen=True, extra="forbid")
-
-    entity_type: Literal["code_entity", "concept", "relationship", "ticket_ref"]
-    text: str = Field(min_length=1)
-    start_char: int | None = None
-    end_char: int | None = None
-    attributes: dict[str, str] = Field(default_factory=dict)
+__all__ = ["ModelEntitiesExtractedEvent", "ModelEntityRecord"]
 
 
 class ModelEntitiesExtractedEvent(BaseModel):

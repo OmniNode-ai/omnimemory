@@ -41,9 +41,9 @@ Example::
     from pathlib import Path
 
     config = ModelLangExtractConfig(
-        model_url="http://192.168.86.200:8101",
+        model_url="http://192.168.86.200:8101",  # onex-allow-internal-ip
         extractor_version="1.0.0",
-        cache_dir=Path("/tmp/langextract_cache"),
+        cache_dir=Path("/tmp/langextract_cache"),  # noqa: S108
     )
     handler = HandlerLangExtract(config=config)
     await handler.process_event(event=event, env_prefix="dev", publish_callback=cb)
@@ -67,8 +67,8 @@ from uuid import UUID
 
 from omnimemory.models.crawl.model_entities_extracted_event import (
     ModelEntitiesExtractedEvent,
-    ModelEntityRecord,
 )
+from omnimemory.models.crawl.model_entity_record import ModelEntityRecord
 from omnimemory.models.crawl.model_entity_extraction_failed_event import (
     ModelEntityExtractionFailedEvent,
 )
@@ -251,7 +251,7 @@ class HandlerLangExtract:
         )
         now = datetime.now(tz=timezone.utc)
 
-        # Step 1: Validate source path against document_root
+        # Validate source path against document_root
         document_root = config.document_root
         if str(document_root) == "/":
             _log.warning(
@@ -277,7 +277,7 @@ class HandlerLangExtract:
             await publish_callback(failed_topic, failed_event.model_dump(mode="json"))
             return
 
-        # Step 2: Check extension whitelist
+        # Check extension whitelist
         extension = validated_path.suffix.lower()
         if extension not in config.supported_extensions:
             _log.debug(
@@ -299,7 +299,7 @@ class HandlerLangExtract:
             await publish_callback(failed_topic, failed_event.model_dump(mode="json"))
             return
 
-        # Step 3: Read source file
+        # Read source file
         try:
             text: str = await asyncio.to_thread(
                 validated_path.read_text, "utf-8", "replace"
@@ -321,7 +321,7 @@ class HandlerLangExtract:
             await publish_callback(failed_topic, failed_event.model_dump(mode="json"))
             return
 
-        # Step 4: Check document size
+        # Check document size
         if len(text) > config.max_doc_chars:
             _log.warning(
                 "Document too large for entity extraction",
@@ -346,7 +346,7 @@ class HandlerLangExtract:
             await publish_callback(failed_topic, failed_event.model_dump(mode="json"))
             return
 
-        # Step 5: Check idempotency cache
+        # Check idempotency cache
         slug = _source_url_slug(source_url)
         cache_path = config.cache_dir / f"{slug}.json"
         full_cache_key = _compute_full_cache_key(
@@ -364,7 +364,7 @@ class HandlerLangExtract:
                     "Idempotent cache hit — re-emitting entities without re-extracting",
                     extra={"source_url": source_url},
                 )
-                records = [ModelEntityRecord(**e) for e in stored_entities]  # type: ignore[arg-type]
+                records = [ModelEntityRecord(**e) for e in stored_entities]
                 document_id = _compute_document_id(
                     source_url, content_hash, config.extractor_version
                 )
@@ -383,7 +383,7 @@ class HandlerLangExtract:
                 await publish_callback(extracted_topic, extracted_event.model_dump(mode="json"))
                 return
 
-        # Step 6: Run extraction
+        # Run extraction
         try:
             records = await self._client.extract(
                 text=text,
@@ -424,7 +424,7 @@ class HandlerLangExtract:
             await publish_callback(failed_topic, failed_event.model_dump(mode="json"))
             return
 
-        # Step 7: Write idempotency cache
+        # Write idempotency cache
         try:
             await asyncio.to_thread(_write_cache, cache_path, full_cache_key, records)
         except OSError as exc:
@@ -438,7 +438,7 @@ class HandlerLangExtract:
             )
             # Cache write failure is non-fatal; extraction succeeded.
 
-        # Step 8: Compute document_id and emit success event
+        # Compute document_id and emit success event
         document_id = _compute_document_id(
             source_url, content_hash, config.extractor_version
         )

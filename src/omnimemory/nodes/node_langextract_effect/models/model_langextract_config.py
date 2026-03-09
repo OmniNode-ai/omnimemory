@@ -37,7 +37,7 @@ class ModelLangExtractConfig(  # omnimemory-model-exempt: handler config
         default="",
         description=(
             "Base URL of the vLLM OpenAI-compatible API endpoint, "
-            "e.g. 'http://192.168.86.200:8101'. "
+            "e.g. 'http://192.168.86.200:8101'. "  # onex-allow-internal-ip
             "The /v1 path is appended automatically (LANGEXTRACT_MODEL_URL)."
         ),
     )
