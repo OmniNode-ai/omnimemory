@@ -1,0 +1,168 @@
+# SPDX-FileCopyrightText: 2025 OmniNode.ai Inc.
+# SPDX-License-Identifier: MIT
+---
+# ONEX Contract: langextract_effect
+# Subscribes to document-discovered / document-changed events and uses
+# langextract + a local vLLM endpoint to extract structured entities,
+# then emits entities-extracted or entity-extraction-failed events.
+# Runs parallel to kreuzberg_parse_effect as an independent consumer group.
+
+name: node_langextract_effect
+contract_version: {major: 0, minor: 1, patch: 0}
+node_version: {major: 0, minor: 1, patch: 0}
+uuid: "e3b17f42-8a2c-4e91-9d63-5c8f1a23b047"
+node_type: EFFECT
+input_model: "ModelDocumentDiscoveredEvent | ModelDocumentChangedEvent"
+output_model: "ModelEntitiesExtractedEvent | ModelEntityExtractionFailedEvent"
+description: |
+  LangExtractEffect consumes document-discovered and document-changed events,
+  reads the source file directly (text files only — extension whitelist is
+  configurable), and calls langextract with a local vLLM endpoint to extract
+  structured entities: code entities, concepts, relationships, and ticket refs.
+
+  Runs PARALLEL to kreuzberg_parse_effect as an independent consumer group on
+  the same input topics. Where kreuzberg extracts raw text, LangExtract
+  extracts typed entities for downstream Memgraph graph construction.
+
+  Hard limits:
+    - Files with unsupported extensions: emit entity-extraction-failed(unsupported_type).
+    - Documents > max_doc_chars (default 500k chars): emit failed(too_large).
+    - Requests exceeding timeout_seconds (default 120s): emit failed(timeout).
+    - LLM errors: emit failed(extraction_error).
+    - Paths outside document_root: emit failed(path_violation).
+
+  Idempotency:
+    Cache at <cache_dir>/<sha256(source_url)>.json keyed on
+    sha256(content_fingerprint + extractor_version + model_id + prompt_version).
+    Cache hits re-emit entities-extracted(from_cache=True) without LLM call.
+
+  Consumer group (when wired to document-discovered / document-changed topics):
+  {env}.omnimemory.langextract_effect.consume.v1
+
+# =============================================================================
+# PUBLISHED EVENTS (Kafka) - Documentation Layer
+# =============================================================================
+published_events:
+  - topic_suffix: "onex.evt.omnimemory.entities-extracted.v1"
+    full_topic_pattern: "{env}.onex.evt.omnimemory.entities-extracted.v1"
+    event_type: "EntitiesExtracted"
+    trigger: "LangExtract successfully extracted entities from document"
+    description: "Emitted after LangExtract extracts structured entities (code_entity, concept,
+      relationship, ticket_ref) from a document. Carries entity_count, entities tuple,
+      extractor_version, model_id, and from_cache flag."
+
+  - topic_suffix: "onex.evt.omnimemory.entity-extraction-failed.v1"
+    full_topic_pattern: "{env}.onex.evt.omnimemory.entity-extraction-failed.v1"
+    event_type: "EntityExtractionFailed"
+    trigger: "Unsupported file type, doc too large, LLM timeout, extraction error, or path violation"
+    description: "Emitted when entity extraction cannot proceed or fails. error_code distinguishes
+      unsupported_type, too_large, timeout, extraction_error, and path_violation."
+
+# =============================================================================
+# SUBSCRIBED EVENTS (Kafka) - Documentation Layer
+# =============================================================================
+subscribed_events:
+  - topic_suffix: "onex.evt.omnimemory.document-discovered.v1"
+    full_topic_pattern: "{env}.onex.evt.omnimemory.document-discovered.v1"
+    event_type: "DocumentDiscovered"
+    description: "Triggers entity extraction for newly discovered documents."
+
+  - topic_suffix: "onex.evt.omnimemory.document-changed.v1"
+    full_topic_pattern: "{env}.onex.evt.omnimemory.document-changed.v1"
+    event_type: "DocumentChanged"
+    description: "Triggers entity re-extraction for documents with updated content."
+
+# === EVENT TYPE CONFIGURATION ===
+event_type:
+  version: {major: 1, minor: 0, patch: 0}
+  primary_events:
+    - "entities_extracted"
+    - "entity_extraction_failed"
+  event_categories: ["entity", "document", "langextract", "effect"]
+  publish_events: true
+  subscribe_events: true
+  event_routing: "entity_extraction"
+  invocation_mode: "subscription"
+
+# =============================================================================
+# EVENT BUS SUBCONTRACT - Runtime Routing Layer
+# =============================================================================
+event_bus:
+  version:
+    major: 1
+    minor: 0
+    patch: 0
+  event_bus_enabled: true
+
+  # Topics this node subscribes to
+  subscribe_topics:
+    - "onex.evt.omnimemory.document-discovered.v1"
+    - "onex.evt.omnimemory.document-changed.v1"
+
+  consumer_group: "{env}.omnimemory.langextract_effect.consume.v1"
+
+  # Topics this node publishes to
+  publish_topics:
+    - "onex.evt.omnimemory.entities-extracted.v1"
+    - "onex.evt.omnimemory.entity-extraction-failed.v1"
+
+  subscribe_topic_metadata:
+    "onex.evt.omnimemory.document-discovered.v1":
+      schema_ref: "omnimemory.models.crawl.model_document_discovered_event.ModelDocumentDiscoveredEvent"
+      description: "Document discovered event from FilesystemCrawlerEffect or other crawlers."
+
+    "onex.evt.omnimemory.document-changed.v1":
+      schema_ref: "omnimemory.models.crawl.model_document_changed_event.ModelDocumentChangedEvent"
+      description: "Document changed event from FilesystemCrawlerEffect or other crawlers."
+
+  publish_topic_metadata:
+    "onex.evt.omnimemory.entities-extracted.v1":
+      schema_ref: "omnimemory.models.crawl.model_entities_extracted_event.ModelEntitiesExtractedEvent"
+      description: "Entities extracted event. Contains tuple of ModelEntityRecord with typed entity extractions."
+
+    "onex.evt.omnimemory.entity-extraction-failed.v1":
+      schema_ref: "omnimemory.models.crawl.model_entity_extraction_failed_event.ModelEntityExtractionFailedEvent"
+      description: "Entity extraction failed event. Emitted on all error paths with error_code discrimination."
+
+# === HANDLER CONFIGURATION ===
+handler_config:
+  handler_class: "HandlerLangExtract"
+  handler_module: "omnimemory.nodes.node_langextract_effect.handler_langextract"
+
+# === CONFIGURATION FIELDS (ModelLangExtractConfig) ===
+config_fields:
+  LANGEXTRACT_MODEL_ID:
+    default: "mlx-community/DeepSeek-R1-Distill-Qwen-32B-4bit"
+    description: "Exact model identifier as served by the vLLM endpoint"
+  LANGEXTRACT_MODEL_URL:
+    default: ""
+    description: "Base URL of the vLLM OpenAI-compatible API endpoint (e.g. 'http://192.168.86.200:8101')"
+  LANGEXTRACT_API_KEY:
+    default: "none"
+    description: "API key for the LLM service (usually 'none' for local vLLM)"
+  LANGEXTRACT_DOCUMENT_ROOT:
+    default: "/"
+    description: >
+      Root directory that source_ref paths must be confined to. Set to a tighter
+      path in production (e.g. /data/documents).
+  LANGEXTRACT_EXTRACTOR_VERSION:
+    required: true
+    description: "Semver string identifying the extractor version (e.g. '1.0.0')"
+  LANGEXTRACT_PROMPT_VERSION:
+    default: "v1"
+    description: "Version string for the extraction prompt template"
+  LANGEXTRACT_MAX_DOC_CHARS:
+    default: 500000
+    description: "Maximum document size in characters before emitting too_large failure"
+  LANGEXTRACT_TIMEOUT_SECONDS:
+    default: 120.0
+    description: "LLM extraction request timeout in seconds"
+  LANGEXTRACT_EXTRACTION_PASSES:
+    default: 1
+    description: "Number of sequential extraction passes (1-3)"
+  LANGEXTRACT_MAX_WORKERS:
+    default: 2
+    description: "Maximum parallel LLM API calls per extraction (1-8)"
+  LANGEXTRACT_CACHE_DIR:
+    default: "/tmp/langextract_cache"
+    description: "Directory for idempotency cache JSON files"
