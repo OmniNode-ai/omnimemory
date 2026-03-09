@@ -63,6 +63,10 @@ dependencies = [
     "omnibase-spi==0.15.1",
     "omnibase-infra==0.16.0",
 
+    # Entity extraction via LLM (parallel to kreuzberg; used by node_langextract_effect)
+    # [openai] extra required for OpenAI-compatible API support (vLLM endpoint)
+    "langextract[openai]>=0.1",
+
     # Logging and monitoring
     # Version ^23.3.0 required for compatibility with omnibase-infra (requires ^23.2.0)
     "structlog>=23.3.0,<26.0.0",
