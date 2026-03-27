@@ -75,4 +75,5 @@ class TestWireMemoryHandlers:
         result = await wire_memory_handlers(config=config)  # type: ignore[arg-type]
 
         # Success means all handlers passed the callable check
-        assert len(result) == 3
+        # 3 base + 4 integration chain handlers (OMN-6579/6580/6583/6585/6588)
+        assert len(result) == 7
