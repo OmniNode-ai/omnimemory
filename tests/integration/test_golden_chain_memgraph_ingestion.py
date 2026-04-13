@@ -268,11 +268,11 @@ def test_smoke_memgraph_live_ingest() -> None:
         from neo4j import GraphDatabase
     except ImportError:
         pytest.skip("neo4j package not installed")
-
-    driver = GraphDatabase.driver(_bolt, auth=None)
-    try:
-        counts = ingest_repo(driver, [_NODE_A, _NODE_B], [_LINK_AB])
-        assert counts["nodes"] == 2
-        assert counts["edges"] == 1
-    finally:
-        driver.close()
+    else:
+        driver = GraphDatabase.driver(_bolt, auth=None)
+        try:
+            counts = ingest_repo(driver, [_NODE_A, _NODE_B], [_LINK_AB])
+            assert counts["nodes"] == 2
+            assert counts["edges"] == 1
+        finally:
+            driver.close()
