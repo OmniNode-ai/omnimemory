@@ -46,11 +46,29 @@ requirements:
           exists -- falsifier: uv run pytest tests/ci/test_secrets_baseline_changelog_stable_omn19998.py
           -q -n 0 fails at the merge base, where the baseline keys the finding to line 365 and omnimemory#719
           failed ONEX Validation when a release moved it to line 377"
+  - id: req-omn19998-compat-removed-omnimemory
+    statement: 'RULING 2026-11-15T17:59:49Z retires omnibase_compat from every repository: omnimemory''s
+      .github tree and architecture-handshakes names no omnibase_compat or omnibase-compat; the retirement
+      guards and history references stay.'
+    acceptance:
+      - id: AC4
+        statement: 'AC4: omnimemory''s .github tree and architecture-handshakes name no omnibase_compat
+          or omnibase-compat outside a retirement guard -- falsifier: uv run python -c ''import pathlib,re;
+          roots=[".github", "architecture-handshakes"]; skip="none"; hits=[str(p) for r in roots for p
+          in (pathlib.Path(r).rglob("*") if pathlib.Path(r).is_dir() else [pathlib.Path(r)]) if p.is_file()
+          and str(p) != skip and re.search(r"omnibase[_-]compat", p.read_text(errors="ignore"), re.I)];
+          assert not hits, hits'' fails at the merge base, where those files still name it'
 evidence_requirements:
   - kind: "tests"
     description: "The placement tests read every workflow file for the fleet fallback, the ci.yml job,
       the pre-commit config and the CI Summary wiring."
     command: "uv run pytest tests/ci/test_public_runner_placement_omn19998.py -q -n 0"
+  - kind: tests
+    description: The files named by the compat-removal requirement name no omnibase_compat or omnibase-compat.
+    command: uv run python -c 'import pathlib,re; roots=[".github", "architecture-handshakes"]; skip="none";
+      hits=[str(p) for r in roots for p in (pathlib.Path(r).rglob("*") if pathlib.Path(r).is_dir() else
+      [pathlib.Path(r)]) if p.is_file() and str(p) != skip and re.search(r"omnibase[_-]compat", p.read_text(errors="ignore"),
+      re.I)]; assert not hits, hits'
 emergency_bypass:
   enabled: false
   justification: ""
@@ -80,3 +98,16 @@ dod_evidence:
         check_value: "uv run pytest tests/ci/test_secrets_baseline_changelog_stable_omn19998.py -q -n
           0"
     binds_ac: ["AC3"]
+  - id: dod-omn19998-compat-removed-omnimemory
+    description: 'AC4: omnimemory''s .github tree and architecture-handshakes name no omnibase_compat
+      or omnibase-compat'
+    source: manual
+    checks:
+      - check_type: command
+        check_value: uv run python -c 'import pathlib,re; roots=[".github", "architecture-handshakes"];
+          skip="none"; hits=[str(p) for r in roots for p in (pathlib.Path(r).rglob("*") if pathlib.Path(r).is_dir()
+          else [pathlib.Path(r)]) if p.is_file() and str(p) != skip and re.search(r"omnibase[_-]compat",
+          p.read_text(errors="ignore"), re.I)]; assert not hits, hits'
+        cwd: ${OMNI_HOME}/omnimemory
+    binds_ac:
+      - AC4
