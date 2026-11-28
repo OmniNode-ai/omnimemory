@@ -1,0 +1,42 @@
+---
+schema_version: "1.0.0"
+ticket_id: OMN-20413
+title: omnimemory pins omnibase-core dev-20261127051535-94ed7507315d so a new omnimemory dev tag can lock
+  the core that omnibase_infra locks
+summary: >-
+  omnimarket#6969 fails Sibling Release Compatibility Gate and dependent checks because omnimemory's newest
+  dev tag locks omnibase-core dev-20261120075721-2a9efbda3548 while omnibase_infra locks the descendant
+  dev-20261127051535-94ed7507315d. This change moves the omnibase-core dev tag in pyproject.toml, uv.lock,
+  .pre-commit-config.yaml and the pin test to dev-20261127051535-94ed7507315d, so the next omnimemory
+  release tag locks it.
+is_seam_ticket: false
+interface_change: false
+interfaces_touched: []
+requirements:
+  - id: req-omn20413-core-pin
+    statement: omnimemory locks omnibase-core dev-20261127051535-94ed7507315d.
+    acceptance:
+      - id: AC1
+        statement: >-
+          AC1: uv.lock and pyproject.toml pin omnibase-core to dev-20261127051535-94ed7507315d -- falsifier:
+          tests/ci/test_core_pin_matches_lock.py fails if they disagree or name another tag
+evidence_requirements:
+  - kind: manual
+    description: The core pin test passes at the head.
+emergency_bypass:
+  enabled: false
+  justification: ''
+  follow_up_ticket_id: ''
+dod_evidence:
+  - id: dod-omn20413-ac1-core-pin
+    description: The pin test passes with the new tag and the lock records the new core commit.
+    source: manual
+    binds_ac: [AC1]
+    checks:
+      - check_type: test_passes
+        check_value: uv run pytest tests/ci/test_core_pin_matches_lock.py -q -n 0
+        cwd: .
+      - check_type: command
+        check_value: >-
+          grep -Fq 'tag=dev-20261127051535-94ed7507315d#94ed7507315d434710d69fc71762430d5e646f47' uv.lock
+        cwd: .
