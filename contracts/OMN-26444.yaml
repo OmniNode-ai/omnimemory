@@ -11,14 +11,6 @@ summary: >-
 is_seam_ticket: false
 interface_change: false
 interfaces_touched: []
-requirements:
-  - id: req-omn26444-core-pin-aligned
-    statement: "omnimemory's omnibase-core source tag, its uv.lock record and the check-handshake workflow
-      ref name the same revision that omnibase_infra 0.38.87 locks."
-    acceptance:
-      - id: AC-pin
-        statement: "the pyproject.toml tag, the uv.lock source for omnibase-core and the check-handshake
-          workflow ref all name dev-20261127051535-94ed7507315d"
 evidence_requirements:
   - kind: tests
     description: The pyproject.toml tag, the uv.lock source for omnibase-core and the check-handshake
