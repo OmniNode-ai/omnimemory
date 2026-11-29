@@ -441,7 +441,8 @@ override-dependencies = [
 ]
 
 [tool.uv.sources]
-omnibase-core = { git = "https://github.com/OmniNode-ai/omnibase_core.git", tag = "dev-20261120075721-2a9efbda3548" }
+# OMN-26444: align with omnibase_infra 0.38.87's core lock so omnimarket's dev-tag lineage tests resolve without conflicting URLs.
+omnibase-core = { git = "https://github.com/OmniNode-ai/omnibase_core.git", tag = "dev-20261127051535-94ed7507315d" }
 omninode-memory = { workspace = true }
 # OMN-16760: the omnibase-core git-source override (rev dc35561cf, opened under
 # OMN-15639 to carry the canonical consumer-group util ahead of a release) is
