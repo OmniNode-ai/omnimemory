@@ -1,0 +1,44 @@
+---
+schema_version: "1.0.0"
+ticket_id: OMN-26444
+title: 'omnimemory: align the omnibase-core pin with omnibase_infra 0.38.87 so omnimarket resolves without
+  conflicting URLs'
+summary: >-
+  omnimemory's omnibase-core source tag moves from dev-20261120075721-2a9efbda3548 to dev-20261127051535-94ed7507315d,
+  the revision locked by omnibase_infra 0.38.87, so that an omnimarket consumer that pins both omnimarket
+  and omnimemory no longer hits conflicting omnibase-core URLs. This change proves none of the ticket's
+  AC1-AC3; it only lets omnimarket#6629 resolve. AC4 is proved by this contract.
+is_seam_ticket: false
+interface_change: false
+interfaces_touched: []
+requirements:
+  - id: req-omn26444-core-pin-aligned
+    statement: "omnimemory's omnibase-core source tag, its uv.lock record and the check-handshake workflow
+      ref name the same revision that omnibase_infra 0.38.87 locks."
+    acceptance:
+      - id: AC4
+        statement: "AC4: omnimemory's pyproject.toml tag, its uv.lock source for omnibase-core and the
+          check-handshake workflow ref all name dev-20261127051535-94ed7507315d, the omnibase-core revision
+          omnibase_infra 0.38.87 locks -- falsifier: uv run --frozen pytest tests/ci/test_core_pin_matches_lock.py
+          -q --no-cov, taken from omnimemory#755's head, fails against omnimemory dev, which pins dev-20261120075721-2a9efbda3548,
+          and passes on omnimemory#755"
+evidence_requirements:
+  - kind: tests
+    description: The pyproject.toml tag, the uv.lock source for omnibase-core and the check-handshake
+      workflow ref all name dev-20261127051535-94ed7507315d.
+    command: uv run --frozen pytest tests/ci/test_core_pin_matches_lock.py -q --no-cov
+emergency_bypass:
+  enabled: false
+  justification: ''
+  follow_up_ticket_id: ''
+dod_evidence:
+  - id: dod-omn26444-core-pin-test
+    description: "The three-way pin test passes at the head: pyproject.toml, uv.lock and check-handshake.yml
+      all name the same omnibase-core revision."
+    source: manual
+    binds_ac:
+      - AC4
+    checks:
+      - check_type: test_passes
+        check_value: uv run --frozen pytest tests/ci/test_core_pin_matches_lock.py -q --no-cov
+        cwd: .
