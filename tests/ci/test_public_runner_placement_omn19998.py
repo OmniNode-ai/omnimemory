@@ -28,7 +28,7 @@ FLEET_FALLBACK = """'["self-hosted","omnibase-ci"]'"""
 JOB_ID = "public-runner-placement"
 JOB_NAME = "Public Runner Placement (OMN-19998)"
 HOOK_ID = "check-public-runner-placement"
-CORE_TAG = "dev-20261103173624-74e0b0f12767"
+CORE_TAG = "dev-20261201175243-2e0733c77305"
 
 
 def _load(path: Path) -> dict[object, object]:

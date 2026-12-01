@@ -184,7 +184,7 @@ jobs:
       # SYNC: omnibase_core hook 'check-no-backward-compat' at pre-commit stage
       # Same omnibase_core dev-merge tag as the hook in .pre-commit-config.yaml.
       - name: Validate no backward compatibility
-        run: uv run --isolated --no-project --with "omnibase-core @ git+${{ github.server_url }}/${{ github.repository_owner }}/omnibase_core@dev-20261103173624-74e0b0f12767" python -m omnibase_core.nodes.node_backward_compat_check_compute.runtime_backward_compat_check --dir src/
+        run: uv run --isolated --no-project --with "omnibase-core @ git+${{ github.server_url }}/${{ github.repository_owner }}/omnibase_core@dev-20261201175243-2e0733c77305" python -m omnibase_core.nodes.node_backward_compat_check_compute.runtime_backward_compat_check --dir src/
 
       # SYNC: Pre-commit hook 'validate-secrets' at pre-commit stage
       - name: Validate secrets
@@ -209,7 +209,7 @@ jobs:
       # Prevents silent fallback to localhost defaults via os.getenv/os.environ.get.
       # Same omnibase_core dev-merge tag as the hook in .pre-commit-config.yaml.
       - name: Validate no silent env fallbacks
-        run: uv run --isolated --no-project --with "omnibase-core @ git+${{ github.server_url }}/${{ github.repository_owner }}/omnibase_core@dev-20261103173624-74e0b0f12767" python -m omnibase_core.nodes.node_no_env_fallbacks_check_compute.runtime_no_env_fallbacks_check --root src
+        run: uv run --isolated --no-project --with "omnibase-core @ git+${{ github.server_url }}/${{ github.repository_owner }}/omnibase_core@dev-20261201175243-2e0733c77305" python -m omnibase_core.nodes.node_no_env_fallbacks_check_compute.runtime_no_env_fallbacks_check --root src
 
       # SYNC: Pre-commit hook 'validate-model-locations' at pre-commit stage
       - name: Validate model locations
@@ -226,7 +226,7 @@ jobs:
       # SYNC: omnibase_core hook 'check-private-ip-compute' at pre-commit stage
       # Same omnibase_core dev-merge tag as the hook in .pre-commit-config.yaml.
       - name: Validate no internal IPs (whole-tree backstop)
-        run: uv run --isolated --no-project --with "omnibase-core @ git+${{ github.server_url }}/${{ github.repository_owner }}/omnibase_core@dev-20261103173624-74e0b0f12767" python -m omnibase_core.nodes.node_private_ip_check_compute.runtime_private_ip_check src tests docs .github
+        run: uv run --isolated --no-project --with "omnibase-core @ git+${{ github.server_url }}/${{ github.repository_owner }}/omnibase_core@dev-20261201175243-2e0733c77305" python -m omnibase_core.nodes.node_private_ip_check_compute.runtime_private_ip_check src tests docs .github
 
       # CI counterpart of the no-git-precommit-additional-dependencies hook.
       - name: Pre-commit dependencies come from package indexes (OMN-19666)
@@ -788,7 +788,7 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 15
     env:
-      CANONICAL_FILE_SHAPE_CORE: "omnibase-core @ git+${{ github.server_url }}/${{ github.repository_owner }}/omnibase_core@dev-20261103173624-74e0b0f12767"
+      CANONICAL_FILE_SHAPE_CORE: "omnibase-core @ git+${{ github.server_url }}/${{ github.repository_owner }}/omnibase_core@dev-20261201175243-2e0733c77305"
     steps:
       - name: Checkout code
         uses: actions/checkout@v7
@@ -914,7 +914,7 @@ jobs:
     timeout-minutes: 10
     env:
       # The core dev-merge tag that is also the pre-commit hook's rev.
-      RUNNER_PLACEMENT_CORE: "omnibase-core @ git+${{ github.server_url }}/${{ github.repository_owner }}/omnibase_core@dev-20261103173624-74e0b0f12767"
+      RUNNER_PLACEMENT_CORE: "omnibase-core @ git+${{ github.server_url }}/${{ github.repository_owner }}/omnibase_core@dev-20261201175243-2e0733c77305"
     steps:
       - name: Checkout code
         uses: actions/checkout@v7
@@ -957,7 +957,7 @@ jobs:
   # read from the pinned core checkout, so this repository cannot widen them. Same core
   # dev-merge tag as the core hooks in .pre-commit-config.yaml; a CI Summary member below.
   dependency-pins:
-    uses: OmniNode-ai/omnibase_core/.github/workflows/dependency-pins.yml@dev-20261103173624-74e0b0f12767
+    uses: OmniNode-ai/omnibase_core/.github/workflows/dependency-pins.yml@dev-20261201175243-2e0733c77305
     permissions:
       contents: read
 
@@ -1098,7 +1098,7 @@ jobs:
         run: |
           FILES="${{ steps.changed.outputs.files }}"
           if [ -z "$FILES" ]; then exit 0; fi
-          uv run --isolated --no-project --with "omnibase-core @ git+${{ github.server_url }}/${{ github.repository_owner }}/omnibase_core@dev-20261103173624-74e0b0f12767" python -m omnibase_core.nodes.node_ai_slop_check_compute.runtime_ai_slop_check --strict $FILES
+          uv run --isolated --no-project --with "omnibase-core @ git+${{ github.server_url }}/${{ github.repository_owner }}/omnibase_core@dev-20261201175243-2e0733c77305" python -m omnibase_core.nodes.node_ai_slop_check_compute.runtime_ai_slop_check --strict $FILES
 
   # OMN-22360: omnibase_core hook 'check-localhost-url-compute' (the validator-requirements
   # spec at architecture-handshakes/validator-requirements.yaml requires it in pre-commit
@@ -1132,4 +1132,4 @@ jobs:
         run: |
           FILES="${{ steps.changed.outputs.files }}"
           if [ -z "$FILES" ]; then exit 0; fi
-          uv run --isolated --no-project --with "omnibase-core @ git+${{ github.server_url }}/${{ github.repository_owner }}/omnibase_core@dev-20261103173624-74e0b0f12767" python -m omnibase_core.validation.localhost_url.runtime_localhost_url $FILES
+          uv run --isolated --no-project --with "omnibase-core @ git+${{ github.server_url }}/${{ github.repository_owner }}/omnibase_core@dev-20261201175243-2e0733c77305" python -m omnibase_core.validation.localhost_url.runtime_localhost_url $FILES
