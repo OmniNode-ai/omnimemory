@@ -1,0 +1,35 @@
+---
+schema_version: "1.0.0"
+ticket_id: OMN-26781
+title: 'omnimemory: align the omnibase-core pin with the tag omnimarket dev pins so omnimarket#6933 resolves
+  without conflicting URLs'
+summary: >-
+  omnimemory's omnibase-core source tag moves from dev-20261127051535-94ed7507315d to dev-20261129034636-6b3bad5d9476,
+  the tag omnimarket#6933 pins, so that omnimarket's resolve no longer hits conflicting omnibase-core
+  URLs. This change proves neither AC1 nor AC2 of OMN-26781 (those are carried by omnimarket#6933); it
+  only lets omnimarket#6933 resolve.
+is_seam_ticket: false
+interface_change: false
+interfaces_touched: []
+requirements:
+  - id: req-omn26781-core-pin-aligned
+    statement: "omnimemory's omnibase-core source tag, its uv.lock record and the check-handshake workflow
+      ref name the core revision omnimarket#6933 pins."
+evidence_requirements:
+  - kind: tests
+    description: The pyproject.toml tag, the uv.lock source for omnibase-core and the check-handshake
+      workflow ref all name dev-20261129034636-6b3bad5d9476.
+    command: uv run --frozen pytest tests/ci/test_core_pin_matches_lock.py -q --no-cov
+emergency_bypass:
+  enabled: false
+  justification: ''
+  follow_up_ticket_id: ''
+dod_evidence:
+  - id: dod-omn26781-core-pin-test
+    description: "The three-way pin test passes at the head: pyproject.toml, uv.lock and check-handshake.yml
+      all name omnibase-core dev-20261129034636-6b3bad5d9476."
+    source: manual
+    checks:
+      - check_type: test_passes
+        check_value: uv run --frozen pytest tests/ci/test_core_pin_matches_lock.py -q --no-cov
+        cwd: .
