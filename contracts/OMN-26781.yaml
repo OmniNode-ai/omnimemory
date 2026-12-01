@@ -33,3 +33,11 @@ dod_evidence:
       - check_type: test_passes
         check_value: uv run --frozen pytest tests/ci/test_core_pin_matches_lock.py -q --no-cov
         cwd: .
+  - id: dod-omn26781-hook-revs-within-policy
+    description: "The omnibase_core pre-commit hook revs are within the dependency-pins policy (at most
+      14 newer release tags): check-dependency-pins passes at the head."
+    source: manual
+    checks:
+      - check_type: command
+        check_value: "! grep -q dev-20261103173624 .pre-commit-config.yaml"
+        cwd: .

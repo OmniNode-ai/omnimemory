@@ -91,7 +91,7 @@ repos:
   # (OMN-5259; OMN-20074, OCC retirement S8: same hook ids, no longer pulled from
   # the change-control repository)
   - repo: https://github.com/OmniNode-ai/omnibase_core
-    rev: dev-20261103173624-74e0b0f12767
+    rev: dev-20261201175243-2e0733c77305
     hooks:
       - id: no-hardcoded-topics
         stages: [pre-commit]
@@ -103,14 +103,14 @@ repos:
   # public-runner-placement in .github/workflows/ci.yml; keep this rev equal to
   # that job's core dev-merge tag.
   - repo: https://github.com/OmniNode-ai/omnibase_core
-    rev: dev-20261103173624-74e0b0f12767
+    rev: dev-20261201175243-2e0733c77305
     hooks:
       - id: check-public-runner-placement
         args: [--repo, omnimemory, --visibility, public]
 
   # Stub implementation detection — sourced from omnibase_core (OMN-4472)
   - repo: https://github.com/OmniNode-ai/omnibase_core
-    rev: dev-20261103173624-74e0b0f12767
+    rev: dev-20261201175243-2e0733c77305
     hooks:
       # OMN-22360: the hook at this tag runs `uv run python -m ...` in the project
       # environment, and no published omnibase-core release carries the
@@ -118,7 +118,7 @@ repos:
       # release, 0.47.62). The same module runs here from the core dev-merge tag, the
       # way the CI jobs run the other core checks; move this tag with the rev above.
       - id: check-stub-implementations
-        entry: env -u PYTHONPATH uv run --isolated --no-project --with "omnibase-core @ git+https://github.com/OmniNode-ai/omnibase_core@dev-20261103173624-74e0b0f12767"
+        entry: env -u PYTHONPATH uv run --isolated --no-project --with "omnibase-core @ git+https://github.com/OmniNode-ai/omnibase_core@dev-20261201175243-2e0733c77305"
           python -m omnibase_core.nodes.node_validation_report_write_effect.runtime_validator_run omnibase_core.validation.validator_stub_implementations:ValidatorStubImplementations
 
   # OMN-14350: non-canonical lifecycle-class ratchet (fan-out from the omnibase_core
@@ -140,7 +140,7 @@ repos:
   # check-node-home) run the node_canonical_file_shape_check_compute entry; the hook ids
   # are unchanged. rev is the omnibase_core dev-merge tag that carries omnibase_core#2124.
   - repo: https://github.com/OmniNode-ai/omnibase_core
-    rev: dev-20261103173624-74e0b0f12767
+    rev: dev-20261201175243-2e0733c77305
     hooks:
       - id: canonical-file-shape
         args: [--rules, file-shape]
@@ -151,7 +151,7 @@ repos:
       # .github/workflows/ci.yml, same omnibase_core commit.
       - id: check-node-home
   - repo: https://github.com/OmniNode-ai/omnibase_core
-    rev: dev-20261103173624-74e0b0f12767
+    rev: dev-20261201175243-2e0733c77305
     hooks:
       - id: no-noncanonical-lifecycle-classes
         args: [--allowlist, .onex_ratchets/noncanonical_class_allowlist.yaml, src/omnimemory]
@@ -161,7 +161,7 @@ repos:
   # shared baseline at omnibase_core/src/omnibase_core/validation/baselines/url_authority_baseline.json.
   # Baseline is burn-down only. Suppress with: # url-authority-ok: <reason>
   - repo: https://github.com/OmniNode-ai/omnibase_core
-    rev: dev-20261103173624-74e0b0f12767
+    rev: dev-20261201175243-2e0733c77305
     hooks:
       - id: check-url-authority
         args: [--repo, omnimemory, --repo-root, .]
@@ -182,7 +182,7 @@ repos:
   # scripts/validate_no_transport_imports.py + src/omnimemory/audit io-audit.
   # Pin advances to the core merge SHA once omnibase_core#1272 lands.
   - repo: https://github.com/OmniNode-ai/omnibase_core
-    rev: dev-20261103173624-74e0b0f12767
+    rev: dev-20261201175243-2e0733c77305
     hooks:
       - id: validate-no-transport-imports
         files: ^src/omnimemory/
@@ -202,7 +202,7 @@ repos:
   # CI twins: the onex-validation and ai-slop-check jobs in
   # .github/workflows/ci.yml run the same modules at the same tag.
   - repo: https://github.com/OmniNode-ai/omnibase_core
-    rev: dev-20261103173624-74e0b0f12767
+    rev: dev-20261201175243-2e0733c77305
     hooks:
       # Silent env-fallback guard (OMN-10735)
       - id: check-no-env-fallbacks
@@ -304,7 +304,7 @@ repos:
   # scan the whole tree with the same core; the findings at this tag are burned down at
   # their source, not added to the baseline.
   - repo: https://github.com/OmniNode-ai/omnibase_core
-    rev: dev-20261103173624-74e0b0f12767
+    rev: dev-20261201175243-2e0733c77305
     hooks:
       - id: check-hardcoded-model-config-compute
 
@@ -338,7 +338,7 @@ repos:
         stages: [pre-push]
 
   - repo: https://github.com/OmniNode-ai/omnibase_core
-    rev: dev-20261103173624-74e0b0f12767
+    rev: dev-20261201175243-2e0733c77305
     hooks:
       # OMN-13873, OMN-22011: first-party packages resolve from the registry, a
       # workspace or the dev-merge tag of their own repository, and from nothing
@@ -617,7 +617,7 @@ repos:
   # repo's own architecture-handshakes/validator-requirements-baseline.yaml.
   # Re-pin rev to the merged-dev SHA once the omnibase_core export PR lands.
   - repo: https://github.com/OmniNode-ai/omnibase_core
-    rev: dev-20261103173624-74e0b0f12767
+    rev: dev-20261201175243-2e0733c77305
     hooks:
       - id: validate-validator-requirements
         args:
