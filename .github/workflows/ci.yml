@@ -788,7 +788,7 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 15
     env:
-      CANONICAL_FILE_SHAPE_CORE: "omnibase-core @ git+${{ github.server_url }}/${{ github.repository_owner }}/omnibase_core@dev-20261103173624-74e0b0f12767"
+      CANONICAL_FILE_SHAPE_CORE: "omnibase-core @ git+${{ github.server_url }}/${{ github.repository_owner }}/omnibase_core@dev-20261201175243-2e0733c77305"
     steps:
       - name: Checkout code
         uses: actions/checkout@v7
@@ -914,7 +914,7 @@ jobs:
     timeout-minutes: 10
     env:
       # The core dev-merge tag that is also the pre-commit hook's rev.
-      RUNNER_PLACEMENT_CORE: "omnibase-core @ git+${{ github.server_url }}/${{ github.repository_owner }}/omnibase_core@dev-20261103173624-74e0b0f12767"
+      RUNNER_PLACEMENT_CORE: "omnibase-core @ git+${{ github.server_url }}/${{ github.repository_owner }}/omnibase_core@dev-20261201175243-2e0733c77305"
     steps:
       - name: Checkout code
         uses: actions/checkout@v7
@@ -957,7 +957,7 @@ jobs:
   # read from the pinned core checkout, so this repository cannot widen them. Same core
   # dev-merge tag as the core hooks in .pre-commit-config.yaml; a CI Summary member below.
   dependency-pins:
-    uses: OmniNode-ai/omnibase_core/.github/workflows/dependency-pins.yml@dev-20261103173624-74e0b0f12767
+    uses: OmniNode-ai/omnibase_core/.github/workflows/dependency-pins.yml@dev-20261201175243-2e0733c77305
     permissions:
       contents: read
 
