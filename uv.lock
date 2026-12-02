@@ -1655,7 +1655,7 @@ dependencies = [
 
 [[package]]
 name = "omnibase-infra"
-version = "0.38.87"
+version = "0.38.91"
 source = { registry = "https://pypi.org/simple" }
 dependencies = [
     { name = "a2a-sdk" },
@@ -1709,9 +1709,9 @@ dependencies = [
     { name = "uvicorn" },
     { name = "watchdog" },
 ]
-sdist = { url = "https://files.pythonhosted.org/packages/d4/1f/111269281c6b300c474ef9b35b52cd13d38a3a37ba8bde08261d0ac25be1/omnibase_infra-0.38.87.tar.gz", hash = "sha256:90a0567b1fc49714aea7b306f747f6dded8313d789be87bbd37466e86bc9bdde", size = 26676204, upload-time = "2026-11-28T09:01:32.748Z" }
+sdist = { url = "https://files.pythonhosted.org/packages/44/e3/7fe77ce65bb71e262bc2aaf1b4bf7d726670612c7a54c5ab7df0721ec1ea/omnibase_infra-0.38.91.tar.gz", hash = "sha256:a6738b37951500ef7c3edab706c0fb91892635be2b334a0345266df6a4386bff", size = 26847282, upload-time = "2026-12-02T08:45:41.337Z" }
 wheels = [
-    { url = "https://files.pythonhosted.org/packages/e1/d9/5f08653152a6921eb7593cae006e57d7e8d02a344c614377175d6561e1bc/omnibase_infra-0.38.87-py3-none-any.whl", hash = "sha256:065c6acd5184cc4325f7c446bc7518d0c30e52b5c9b648b619ce452580b27a00", size = 8775086, upload-time = "2026-11-28T09:01:28.889Z" },
+    { url = "https://files.pythonhosted.org/packages/b0/3e/dfd9c60faed04c91feefe292799ea091869a815d2a81538bfc4b725e4d97/omnibase_infra-0.38.91-py3-none-any.whl", hash = "sha256:d1cdcce2532cd851eca606590ff3e2045e631713f59bf7421f7c64a7dec096bb", size = 8828577, upload-time = "2026-12-02T08:45:37.055Z" },
 ]
 
 [[package]]
