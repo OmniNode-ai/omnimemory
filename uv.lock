@@ -1,5 +1,5 @@
 version = 1
-revision = 5
+revision = 3
 requires-python = ">=3.12, <3.14"
 resolution-markers = [
     "python_full_version >= '3.13'",
@@ -8,7 +8,7 @@ resolution-markers = [
 
 [manifest]
 overrides = [
-    { name = "omnibase-core", git = "https://github.com/OmniNode-ai/omnibase_core.git?tag=dev-20261127051535-94ed7507315d" },
+    { name = "omnibase-core", git = "https://github.com/OmniNode-ai/omnibase_core.git?tag=dev-20261129034636-6b3bad5d9476" },
     { name = "omnibase-infra", specifier = ">=0.38.4,<0.39.0" },
     { name = "omnibase-spi", specifier = ">=0.23.0,<0.24.0" },
 ]
@@ -1633,8 +1633,8 @@ wheels = [
 
 [[package]]
 name = "omnibase-core"
-version = "0.47.82.dev3+g94ed7507"
-source = { git = "https://github.com/OmniNode-ai/omnibase_core.git?tag=dev-20261127051535-94ed7507315d#94ed7507315d434710d69fc71762430d5e646f47" }
+version = "0.47.82.dev6+g6b3bad5d"
+source = { git = "https://github.com/OmniNode-ai/omnibase_core.git?tag=dev-20261129034636-6b3bad5d9476#6b3bad5d94763853c17b93c155378ca310fe4f55" }
 dependencies = [
     { name = "blake3" },
     { name = "click" },
@@ -1655,7 +1655,7 @@ dependencies = [
 
 [[package]]
 name = "omnibase-infra"
-version = "0.38.87"
+version = "0.38.91"
 source = { registry = "https://pypi.org/simple" }
 dependencies = [
     { name = "a2a-sdk" },
@@ -1709,9 +1709,9 @@ dependencies = [
     { name = "uvicorn" },
     { name = "watchdog" },
 ]
-sdist = { url = "https://files.pythonhosted.org/packages/d4/1f/111269281c6b300c474ef9b35b52cd13d38a3a37ba8bde08261d0ac25be1/omnibase_infra-0.38.87.tar.gz", hash = "sha256:90a0567b1fc49714aea7b306f747f6dded8313d789be87bbd37466e86bc9bdde", size = 26676204, upload-time = "2026-11-28T09:01:32.748Z" }
+sdist = { url = "https://files.pythonhosted.org/packages/44/e3/7fe77ce65bb71e262bc2aaf1b4bf7d726670612c7a54c5ab7df0721ec1ea/omnibase_infra-0.38.91.tar.gz", hash = "sha256:a6738b37951500ef7c3edab706c0fb91892635be2b334a0345266df6a4386bff", size = 26847282, upload-time = "2026-12-02T08:45:41.337Z" }
 wheels = [
-    { url = "https://files.pythonhosted.org/packages/e1/d9/5f08653152a6921eb7593cae006e57d7e8d02a344c614377175d6561e1bc/omnibase_infra-0.38.87-py3-none-any.whl", hash = "sha256:065c6acd5184cc4325f7c446bc7518d0c30e52b5c9b648b619ce452580b27a00", size = 8775086, upload-time = "2026-11-28T09:01:28.889Z" },
+    { url = "https://files.pythonhosted.org/packages/b0/3e/dfd9c60faed04c91feefe292799ea091869a815d2a81538bfc4b725e4d97/omnibase_infra-0.38.91-py3-none-any.whl", hash = "sha256:d1cdcce2532cd851eca606590ff3e2045e631713f59bf7421f7c64a7dec096bb", size = 8828577, upload-time = "2026-12-02T08:45:37.055Z" },
 ]
 
 [[package]]
@@ -1797,7 +1797,7 @@ requires-dist = [
     { name = "httpx", marker = "extra == 'graph'", specifier = ">=0.28.1,<1.0.0" },
     { name = "mcp", specifier = ">=1.27.2,<3.0.0" },
     { name = "neo4j", marker = "extra == 'graph'", specifier = ">=5.0.0,<7.0.0" },
-    { name = "omnibase-core", git = "https://github.com/OmniNode-ai/omnibase_core.git?tag=dev-20261127051535-94ed7507315d" },
+    { name = "omnibase-core", git = "https://github.com/OmniNode-ai/omnibase_core.git?tag=dev-20261129034636-6b3bad5d9476" },
     { name = "omnibase-infra", specifier = ">=0.38.4,<0.39.0" },
     { name = "omnibase-spi", specifier = ">=0.23.0,<0.24.0" },
     { name = "pinecone-client", specifier = ">=6.0.0,<7.0.0" },
