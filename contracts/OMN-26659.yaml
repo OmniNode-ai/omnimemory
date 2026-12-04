@@ -18,9 +18,8 @@ summary: >-
 is_seam_ticket: false
 interface_change: true
 interfaces_touched:
-  - HandlerMemoryRetrieval constructor takes the three stores instead of a config
-  - ModelMemoryRetrievalResponse gains status refused and a refusal field
-  - ModelHandlerMemoryRetrievalConfig and the three stand-in config models are removed
+  - protocols
+  - public_api
 requirements:
   - id: req-omn26659-real-stores-or-refusal
     statement: Memory search is answered from injected real stores or refused by store name, and no stand-in
