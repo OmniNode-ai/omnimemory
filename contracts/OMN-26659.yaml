@@ -38,6 +38,10 @@ requirements:
         statement: >-
           AC3: the environment switch is gone and the stand-ins are importable from tests only -- falsifier:
           a search of src finds the switch or a mock binding
+      - id: AC4
+        statement: >-
+          AC4: one real write and one real search on the dev lane return the written row with its score
+          and store named -- falsifier: the search returns nothing or a row that was not written
       - id: AC5
         statement: >-
           AC5: what calls memory search today is listed with file lines, and what it returned under the
@@ -86,6 +90,18 @@ dod_evidence:
     checks:
       - check_type: test_passes
         check_value: uv run pytest tests/unit/test_memory_search_no_stand_ins_in_src.py -q -n 0
+        cwd: .
+  - id: dod-omn26659-ac4-store-named-seam
+    description: >-
+      Seam part of AC4 only: the settings resolve the Qdrant vector store and an unreachable one is refused
+      by name. The real write and real search on the dev lane are read after merge and are not claimed
+      by this item.
+    source: manual
+    binds_ac: [AC4]
+    checks:
+      - check_type: test_passes
+        check_value: >-
+          uv run pytest tests/unit/nodes/test_memory_retrieval_refusal.py -q -n 0 -k "StoresResolveFromSettings"
         cwd: .
   - id: dod-omn26659-ac5-callers-listed
     description: >-
