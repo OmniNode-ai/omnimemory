@@ -1,0 +1,41 @@
+---
+schema_version: "1.0.0"
+ticket_id: OMN-26896
+title: 'omnimemory: move the omnibase-core pin to the newest dev-merge tag so dependency-pins passes'
+summary: >-
+  omnimemory's omnibase-core source tag moves from dev-20261129034636-6b3bad5d9476 (6 releases behind
+  the newest release 0.47.87; the policy allows 3) to dev-20261205023958-9acdcef5dcf8. This change is
+  the shared cause of the red Dependency Pins check on omnimemory#754 and omnimemory#756 and does not
+  deliver the ledger-member acceptance criteria AC1 to AC3 of OMN-26896.
+is_seam_ticket: false
+interface_change: false
+interfaces_touched: []
+requirements:
+  - id: req-omn26896-core-pin-within-policy
+    statement: "omnimemory's omnibase-core source tag, its uv.lock record and the check-handshake workflow
+      ref name the newest core dev-merge tag, so the dependency-pins check passes."
+    acceptance:
+      - id: AC4
+        statement: "AC4: pyproject.toml, uv.lock and check-handshake.yml all name dev-20261205023958-9acdcef5dcf8
+          -- falsifier: uv run --frozen pytest tests/ci/test_core_pin_matches_lock.py -q --no-cov fails
+          against the merge base, which pins dev-20261129034636-6b3bad5d9476, and passes at this head"
+evidence_requirements:
+  - kind: tests
+    description: The pyproject.toml tag, the uv.lock source for omnibase-core and the check-handshake
+      workflow ref all name dev-20261205023958-9acdcef5dcf8.
+    command: uv run --frozen pytest tests/ci/test_core_pin_matches_lock.py -q --no-cov
+emergency_bypass:
+  enabled: false
+  justification: ''
+  follow_up_ticket_id: ''
+dod_evidence:
+  - id: dod-omn26896-core-pin-newest-tag
+    description: "The three-way pin test passes at the head: pyproject.toml, uv.lock and check-handshake.yml
+      all name omnibase-core dev-20261205023958-9acdcef5dcf8."
+    source: manual
+    binds_ac:
+      - AC4
+    checks:
+      - check_type: test_passes
+        check_value: uv run --frozen pytest tests/ci/test_core_pin_matches_lock.py -q --no-cov
+        cwd: .
