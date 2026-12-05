@@ -29,7 +29,7 @@ jobs:
         with:
           repository: OmniNode-ai/omnibase_core
                                                                                 # OMN-26444: align with omnibase_infra 0.38.87's core lock.
-          ref: 6b3bad5d94763853c17b93c155378ca310fe4f55
+          ref: 9acdcef5dcf83a00a4daa893acfbfffa1143c7bd
           path: omnibase_core
 
       - name: Verify omnibase_core checkout
