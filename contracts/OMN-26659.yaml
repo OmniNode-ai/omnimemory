@@ -131,4 +131,5 @@ dod_evidence:
         check_value: >-
           grep -Fq 'dispatch_handlers.py:1185' contracts/OMN-26659.yaml && grep -Fq 'handler_gmail_intent_evaluate.py:241'
           contracts/OMN-26659.yaml && grep -Fq 'platform_topic_suffixes.py:505-511' contracts/OMN-26659.yaml
+          && ! grep -rq use_stub_handlers src/omnimemory
         cwd: .
