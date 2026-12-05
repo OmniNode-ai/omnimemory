@@ -442,7 +442,7 @@ override-dependencies = [
 
 [tool.uv.sources]
 # OMN-26781: align with the omnibase-core tag omnimarket dev pins (omnimarket#6933) so omnimarket resolves without conflicting URLs.
-omnibase-core = { git = "https://github.com/OmniNode-ai/omnibase_core.git", tag = "dev-20261129034636-6b3bad5d9476" }
+omnibase-core = { git = "https://github.com/OmniNode-ai/omnibase_core.git", tag = "dev-20261205023958-9acdcef5dcf8" }
 omninode-memory = { workspace = true }
 # OMN-16760: the omnibase-core git-source override (rev dc35561cf, opened under
 # OMN-15639 to carry the canonical consumer-group util ahead of a release) is
