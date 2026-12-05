@@ -191,6 +191,11 @@ test_families:
     reason: "self-contained benchmarks; no source path selects them"
 
   # --- test packages outside tests/unit/ ----------------------------------
+  tests/stand_ins/:
+    triggers:
+      - src/omnimemory/adapters/
+      - src/omnimemory/handlers/
+      - src/omnimemory/nodes/
   tests/nodes/:
     triggers:
       - src/omnimemory/nodes/
@@ -270,9 +275,6 @@ test_families:
   tests/unit/test_detect_test_paths.py:
     triggers:
       - scripts/ci/
-  tests/unit/test_dispatch_retrieval_config.py:
-    triggers:
-      - src/omnimemory/runtime/
   tests/unit/test_entry_points.py:
     triggers:
       - pyproject.toml
@@ -294,6 +296,12 @@ test_families:
     triggers:
       - src/omnimemory/models/persona/
       - src/omnimemory/enums/
+  tests/unit/test_memory_search_no_stand_ins_in_src.py:
+    triggers:
+      - src/omnimemory/runtime/
+      - src/omnimemory/handlers/
+      - src/omnimemory/nodes/
+      - src/omnimemory/adapters/
   tests/unit/test_no_dependabot_version_updates_omn25400.py:
     triggers:
       - .github/
