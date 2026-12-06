@@ -110,6 +110,10 @@ test_families:
     triggers:
       - CHANGELOG.md
       - uv.lock
+  tests/test_no_supabase_omn26983.py:
+    triggers:
+      - pyproject.toml
+      - uv.lock
   tests/test_documentation_inventory_omn17427.py:
     triggers:
       - README.md
