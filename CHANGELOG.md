@@ -1,3 +1,16 @@
+## v0.18.18 (2026-12-06)
+
+### Release
+- Cut omnimemory from dev at 0.18.18 by the scheduled release train.
+- 4 release-relevant commit(s) merged since v0.18.17.
+- Opened by the release train, which cuts only when the repo's declared lab-evidence premise holds for the exact candidate commit.
+
+### Included Since v0.18.17
+- fix: drop the unused supabase dependency so websockets 17.4 can lock (#759)
+- : memory search answers from injected real stores or refuses by name (#754)
+- fix: pin omnibase-core to dev-20261129034636-6b3bad5d9476 (#757)
+- fix: pin omnibase-core to dev-20261127051535-94ed7507315d (#755)
+
 ## v0.18.17 (2026-11-21)
 
 ### Release
