@@ -15,12 +15,13 @@ requirements:
     statement: "omnimemory neither declares nor locks supabase or the realtime package that caps websockets."
     acceptance:
       - id: AC1
-        statement: "AC1: no source imports supabase, pyproject.toml declares none, and uv.lock names no
-          supabase-family package -- falsifier: uv run pytest tests/test_no_supabase_omn26983.py -q --no-cov
-          -k no_supabase fails at the merge base and passes at this head"
+        statement: "AC1: a test fails today because no source imports supabase while pyproject.toml declares
+          it, and passes once the dependency is removed from pyproject.toml and uv.lock, with the lock
+          naming no package that requires websockets<16 -- falsifier: cd omnimemory && uv run pytest tests
+          -q -k no_supabase"
       - id: AC2
-        statement: "AC2: the omnimemory suite passes in lab shards at the change head -- falsifier: uv
-          run pytest tests -q run through lab-run in shards"
+        statement: "AC2: the omnimemory suite passes in lab shards after the removal -- falsifier: uv
+          run pytest tests -q run through lab-run in shards at the change head"
 evidence_requirements:
   - kind: tests
     description: The no-supabase test passes against pyproject.toml and uv.lock.
@@ -48,4 +49,14 @@ dod_evidence:
     checks:
       - check_type: command
         check_value: uv lock --check
+        cwd: .
+  - id: dod-omn26983-suite-lock-integrity
+    description: "The lock-integrity tests that read pyproject.toml and uv.lock pass after the removal;
+      the full suite runs in lab shards at the change head and its receipt is on the PR."
+    source: manual
+    binds_ac:
+      - AC2
+    checks:
+      - check_type: test_passes
+        check_value: uv run --frozen pytest tests/ci/test_core_pin_matches_lock.py -q --no-cov
         cwd: .
