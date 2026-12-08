@@ -1,0 +1,36 @@
+---
+schema_version: "1.0.0"
+ticket_id: OMN-26961
+title: 'omnimemory: move the omnibase-core pin to dev-20261206152635-2c741fd4bdc5 so omnimarket can lock
+  it'
+summary: >-
+  omnimemory's omnibase-core source tag moves from dev-20261205023958-9acdcef5dcf8 to dev-20261206152635-2c741fd4bdc5,
+  the tag omnimarket#7458 uses, and uv.lock is relocked. No omnimemory tag locked a core that carries
+  omnibase_core#2428, so omnimarket#7458 could not repin omnimemory. This change does not deliver the
+  criteria-drift acceptance criteria AC1 to AC3 of OMN-26961.
+is_seam_ticket: false
+interface_change: false
+interfaces_touched: []
+requirements:
+  - id: req-omn26961-core-pin-2c741fd4bdc5
+    statement: "omnimemory's omnibase-core source tag, its uv.lock record and the check-handshake workflow
+      ref name dev-20261206152635-2c741fd4bdc5."
+    acceptance: []
+evidence_requirements:
+  - kind: tests
+    description: The pyproject.toml tag, the uv.lock source for omnibase-core and the check-handshake
+      workflow ref all name dev-20261206152635-2c741fd4bdc5.
+    command: uv run --frozen pytest tests/ci/test_core_pin_matches_lock.py -q --no-cov
+emergency_bypass:
+  enabled: false
+  justification: ''
+  follow_up_ticket_id: ''
+dod_evidence:
+  - id: dod-omn26961-core-pin-2c741fd4bdc5
+    description: "The three-way pin test passes at the head: pyproject.toml, uv.lock and check-handshake.yml
+      all name omnibase-core dev-20261206152635-2c741fd4bdc5."
+    source: manual
+    checks:
+      - check_type: test_passes
+        check_value: uv run --frozen pytest tests/ci/test_core_pin_matches_lock.py -q --no-cov
+        cwd: .
