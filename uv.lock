@@ -1718,7 +1718,7 @@ wheels = [
 
 [[package]]
 name = "omninode-memory"
-version = "0.18.19"
+version = "0.18.20"
 source = { editable = "." }
 dependencies = [
     { name = "aiohttp" },
