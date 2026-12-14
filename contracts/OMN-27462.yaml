@@ -16,11 +16,12 @@ requirements:
       ref name dev-20261213081718-8dc4baccc994 (core 0.47.93)."
     acceptance: []
 dod_evidence:
-  - id: dod-omn27462-memory-core-pin-04793
-    description: "The three-way pin test passes at the head: pyproject.toml, uv.lock and check-handshake.yml
-      all name omnibase-core dev-20261213081718-8dc4baccc994."
+  - id: dod-omn27462-memory-core-pin-infra-04793
+    description: "The three-way pin test passes at the head, and the new test that keeps the lock's omnibase-infra
+      within the dependency-pins policy (0.38.101 or newer) passes; the new test file is absent at the
+      merge base, so the control fails there."
     source: manual
     checks:
       - check_type: test_passes
-        check_value: uv run --frozen pytest -q --no-cov tests/ci/test_core_pin_matches_lock.py
+        check_value: uv run --frozen pytest -q --no-cov tests/ci/test_core_pin_matches_lock.py tests/ci/test_core_pin_omn27462.py
         cwd: ${OMNI_HOME}/omnimemory
