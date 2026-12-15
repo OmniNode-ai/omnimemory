@@ -1,3 +1,13 @@
+## v0.18.21 (2026-12-15)
+
+### Release
+- Cut omnimemory from dev at 0.18.21 by the scheduled release train.
+- 1 release-relevant commit(s) merged since v0.18.20.
+- Opened by the release train, which cuts only when the repo's declared lab-evidence premise holds for the exact candidate commit.
+
+### Included Since v0.18.20
+- fix: move the omnibase-core pin to dev-20261213081718-8dc4baccc994 (core 0.47.93) (#764)
+
 ## v0.18.20 (2026-12-10)
 
 ### Release
