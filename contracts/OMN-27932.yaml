@@ -8,18 +8,25 @@ summary: >-
 is_seam_ticket: false
 interface_change: false
 interfaces_touched: []
-delivers: []
+delivers:
+  - AC1
 requirements:
   - id: req-omn27932-memory-hook-revs-source-tag
     statement: "Every omnibase_core hook rev in .pre-commit-config.yaml, and the git reference of the
       local hook, names the tag pyproject's uv source names."
-    acceptance: []
+    acceptance:
+      - id: AC1
+        statement: "AC1: every omnibase_core hook rev in omnimarket and omnimemory .pre-commit-config.yaml
+          is at the newest omnibase_core release revision a current repository already uses -- falsifier:
+          grep of the rev lines in each .pre-commit-config.yaml against the omnibase_infra copy"
 dod_evidence:
   - id: dod-omn27932-memory-hook-revs-source-tag
     description: "The hook-rev test passes at the head; the test file is absent at the merge base, so
       the control fails there."
     source: manual
+    binds_ac:
+      - AC1
     checks:
       - check_type: test_passes
         check_value: uv run --frozen pytest -q --no-cov tests/ci/test_hook_revs_omn27932.py
-        cwd: ${OMNI_HOME}/omnimemory
+        cwd: .
