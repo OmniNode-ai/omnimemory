@@ -8,7 +8,7 @@ resolution-markers = [
 
 [manifest]
 overrides = [
-    { name = "omnibase-core", git = "https://github.com/OmniNode-ai/omnibase_core.git?tag=dev-20261213081718-8dc4baccc994" },
+    { name = "omnibase-core", git = "https://github.com/OmniNode-ai/omnibase_core.git?tag=dev-20261219161842-18a7f14ef3f6" },
     { name = "omnibase-infra", specifier = ">=0.38.4,<0.39.0" },
     { name = "omnibase-spi", specifier = ">=0.23.0,<0.24.0" },
 ]
@@ -1621,8 +1621,8 @@ wheels = [
 
 [[package]]
 name = "omnibase-core"
-version = "0.47.93"
-source = { git = "https://github.com/OmniNode-ai/omnibase_core.git?tag=dev-20261213081718-8dc4baccc994#8dc4baccc994062741f0831217c889b370c3c274" }
+version = "0.47.96.dev5+g18a7f14e"
+source = { git = "https://github.com/OmniNode-ai/omnibase_core.git?tag=dev-20261219161842-18a7f14ef3f6#18a7f14ef3f62bbd4fa346840262b22608988b90" }
 dependencies = [
     { name = "blake3" },
     { name = "click" },
@@ -1784,7 +1784,7 @@ requires-dist = [
     { name = "httpx", marker = "extra == 'graph'", specifier = ">=0.28.1,<1.0.0" },
     { name = "mcp", specifier = ">=1.27.2,<3.0.0" },
     { name = "neo4j", marker = "extra == 'graph'", specifier = ">=5.0.0,<7.0.0" },
-    { name = "omnibase-core", git = "https://github.com/OmniNode-ai/omnibase_core.git?tag=dev-20261213081718-8dc4baccc994" },
+    { name = "omnibase-core", git = "https://github.com/OmniNode-ai/omnibase_core.git?tag=dev-20261219161842-18a7f14ef3f6" },
     { name = "omnibase-infra", specifier = ">=0.38.4,<0.39.0" },
     { name = "omnibase-spi", specifier = ">=0.23.0,<0.24.0" },
     { name = "pinecone-client", specifier = ">=6.0.0,<7.0.0" },
