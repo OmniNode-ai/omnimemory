@@ -1,0 +1,34 @@
+---
+schema_version: "1.0.0"
+ticket_id: OMN-27992
+title: omnimemory release workflow publishes to PyPI through trusted publishing
+summary: >-
+  The release job gets id-token write and the Publish to PyPI step passes no token, so uv exchanges the
+  job's OIDC token with the PyPI trusted publisher.
+is_seam_ticket: false
+interface_change: false
+interfaces_touched: []
+delivers:
+  - AC2
+requirements:
+  - id: req-omn27992-memory-release-oidc
+    statement: "The release job declares id-token write and the publish step carries no token argument
+      and no PyPI token secret."
+    acceptance:
+      - id: AC2
+        statement: "AC2: omnimemory `.github/workflows/release.yml` on its default branch has a release-job
+          `permissions` block with `id-token: write`, and its `uv publish` step carries no token argument
+          and no reference to the PyPI token secret -- falsifier: `git -C \"$OMNI_HOME/omnimemory\" show
+          origin/dev:.github/workflows/release.yml | grep -cE 'id-token: write|PYPI_TOKEN'` reads one
+          match for `id-token: write` and none for `PYPI_TOKEN`"
+dod_evidence:
+  - id: dod-omn27992-memory-release-oidc
+    description: "The release workflow holds one id-token write line and no PYPI_TOKEN reference."
+    source: manual
+    binds_ac:
+      - AC2
+    checks:
+      - check_type: command
+        check_value: "test \"$(grep -cE 'id-token: write' .github/workflows/release.yml)\" = 1 && ! grep
+          -q PYPI_TOKEN .github/workflows/release.yml"
+        cwd: .
