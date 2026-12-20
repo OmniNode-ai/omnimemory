@@ -1,0 +1,27 @@
+---
+schema_version: "1.0.0"
+ticket_id: OMN-21478
+title: omnimemory names omnibase-core dev-20261219161842-18a7f14ef3f6
+summary: >-
+  omnimemory's omnibase-core source tag, uv.lock record, pre-commit hook revs and check-handshake ref
+  move to dev-20261219161842-18a7f14ef3f6, so an omnimemory dev tag cut after this change pins the core
+  tag omnimarket needs for OMN-27474; the lock's omnibase-infra moves to 0.38.107 to stay within the dependency-pins
+  policy.
+is_seam_ticket: false
+interface_change: false
+interfaces_touched: []
+delivers: []
+requirements:
+  - id: req-omn21478-memory-core-pin-18a7f14e
+    statement: "omnimemory's omnibase-core source tag, its uv.lock record and the check-handshake workflow
+      ref name dev-20261219161842-18a7f14ef3f6 (commit 18a7f14ef3f62bbd4fa346840262b22608988b90)."
+    acceptance: []
+dod_evidence:
+  - id: dod-omn21478-memory-core-pin-18a7f14e
+    description: "The three-way pin test passes at the head and fails at the merge base, which names dev-20261213081718-8dc4baccc994;
+      the infra policy test passes with the lock's omnibase-infra at 0.38.107, 0.38.105 or newer."
+    source: manual
+    checks:
+      - check_type: test_passes
+        check_value: uv run --frozen pytest -q --no-cov tests/ci/test_core_pin_matches_lock.py tests/ci/test_core_pin_omn27462.py
+        cwd: ${OMNI_HOME}/omnimemory

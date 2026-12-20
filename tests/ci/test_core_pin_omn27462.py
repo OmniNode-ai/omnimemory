@@ -4,8 +4,8 @@
 """OMN-27462: the lock keeps omnibase-infra within the dependency-pins policy.
 
 The dependency-pins check allows a pin at most 3 releases behind the newest
-published release (0.38.104 when this was written), so the lock must resolve
-omnibase-infra to 0.38.101 or newer.
+published release (0.38.108 when this was last moved, OMN-21478), so the lock must resolve
+omnibase-infra to 0.38.105 or newer.
 """
 
 from __future__ import annotations
@@ -18,7 +18,7 @@ import pytest
 pytestmark = pytest.mark.unit
 
 REPO_ROOT = Path(__file__).resolve().parents[2]
-MIN_INFRA_VERSION = (0, 38, 101)
+MIN_INFRA_VERSION = (0, 38, 105)
 
 
 def test_lock_keeps_omnibase_infra_within_policy() -> None:
