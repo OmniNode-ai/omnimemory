@@ -40,7 +40,6 @@ from omnimemory.runtime.dispatch_handlers import (
     create_dispatch_callback,
     create_intent_classified_dispatch_handler,
     create_intent_query_dispatch_handler,
-    create_lifecycle_dispatch_handler,
     create_lifecycle_noop_dispatch_handler,
     create_memory_dispatch_engine,
     create_memory_retrieval_dispatch_handler,
@@ -190,24 +189,24 @@ class TestCreateMemoryDispatchEngine:
         mock_intent_consumer: MagicMock,
         mock_intent_query_handler: MagicMock,
     ) -> None:
-        """All 5 memory domain handlers must be registered (expire has its own)."""
+        """All 6 memory domain handlers must be registered (expire has its own)."""
         engine = create_memory_dispatch_engine(
             intent_consumer=mock_intent_consumer,
             intent_query_handler=mock_intent_query_handler,
         )
-        assert engine.dispatcher_count == 5
+        assert engine.dispatcher_count == 6
 
     def test_engine_has_six_routes(
         self,
         mock_intent_consumer: MagicMock,
         mock_intent_query_handler: MagicMock,
     ) -> None:
-        """All 6 memory domain routes must be registered."""
+        """All 7 memory domain routes must be registered."""
         engine = create_memory_dispatch_engine(
             intent_consumer=mock_intent_consumer,
             intent_query_handler=mock_intent_query_handler,
         )
-        assert engine.route_count == 6
+        assert engine.route_count == 7
 
     def test_engine_accepts_publish_topics(
         self,
@@ -568,7 +567,7 @@ class TestLifecycleDispatchHandler:
             ModelOrchestratorContext,
         )
 
-        handler = create_lifecycle_dispatch_handler(
+        handler = create_lifecycle_noop_dispatch_handler(
             correlation_id=correlation_id,
         )
 

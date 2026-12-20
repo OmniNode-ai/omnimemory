@@ -43,6 +43,9 @@ EXPECTED_MEMORY_RETRIEVAL_REQUESTED = (
     "onex.cmd.omnimemory.memory-retrieval-requested.v1"
 )
 
+# memory_storage_effect (OMN-26659)
+EXPECTED_MEMORY_WRITE_REQUESTED = "onex.cmd.omnimemory.memory-write-requested.v1"
+
 # memory_lifecycle_orchestrator
 EXPECTED_RUNTIME_TICK = "onex.cmd.omnimemory.runtime-tick.v1"
 EXPECTED_ARCHIVE_MEMORY = "onex.cmd.omnimemory.archive-memory.v1"
@@ -52,6 +55,7 @@ EXPECTED_SUBSCRIBE_TOPICS = {
     # EXPECTED_INTENT_CLASSIFIED removed (OMN-13701): node moved to omnimarket
     EXPECTED_INTENT_QUERY_REQUESTED,
     EXPECTED_MEMORY_RETRIEVAL_REQUESTED,
+    EXPECTED_MEMORY_WRITE_REQUESTED,
     EXPECTED_RUNTIME_TICK,
     EXPECTED_ARCHIVE_MEMORY,
     EXPECTED_EXPIRE_MEMORY,
@@ -110,7 +114,7 @@ EXPECTED_ALL_PUBLISH_TOPICS = {
 class TestCollectSubscribeTopics:
     """Validate contract-driven subscribe topic collection."""
 
-    def test_returns_exactly_five_topics(self) -> None:
+    def test_returns_exactly_six_topics(self) -> None:
         """Remaining omnimemory nodes declare 5 subscribe topics.
 
         node_intent_event_consumer_effect was removed (OMN-13701); its topic
@@ -120,7 +124,7 @@ class TestCollectSubscribeTopics:
         copy since OMN-8299.
         """
         topics = collect_subscribe_topics_from_contracts()
-        assert len(topics) == 5
+        assert len(topics) == 6
 
     def test_contains_intent_query_requested_topic(self) -> None:
         """Intent query requested topic from intent_query_effect."""

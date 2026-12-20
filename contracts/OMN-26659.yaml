@@ -133,3 +133,15 @@ dod_evidence:
           contracts/OMN-26659.yaml && grep -Fq 'platform_topic_suffixes.py:505-511' contracts/OMN-26659.yaml
           && ! grep -rq use_stub_handlers src/omnimemory
         cwd: .
+  - id: dod-omn26659-write-command-topic
+    description: >-
+      Seam part toward AC4, not a claim of it: node_memory_storage_effect declares the write command topic
+      onex.cmd.omnimemory.memory-write-requested.v1 in subscribe_topics and the dispatch engine routes
+      a write command to the storage handler, publishing memory-stored; with no storage handler the message
+      is nacked. The real write and search on the dev lane still need a deployed vector store and a sanctioned
+      publish path for lanes.
+    source: manual
+    checks:
+      - check_type: test_passes
+        check_value: uv run pytest tests/unit/runtime/test_memory_write_dispatch.py -q -n 0
+        cwd: .

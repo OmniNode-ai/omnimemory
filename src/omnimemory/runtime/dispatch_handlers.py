@@ -55,6 +55,9 @@ if TYPE_CHECKING:
     from omnimemory.nodes.node_memory_retrieval_effect.handlers.handler_memory_retrieval import (
         HandlerMemoryRetrieval,
     )
+    from omnimemory.nodes.node_memory_storage_effect.adapters.adapter_filesystem import (
+        HandlerFileSystemAdapter,
+    )
     from omnimemory.protocols.protocol_memory_expire_handler import (
         ProtocolMemoryExpireHandler,
     )
@@ -415,32 +418,6 @@ def create_lifecycle_noop_dispatch_handler(
         return []
 
     return _handle
-
-
-def create_lifecycle_dispatch_handler(
-    *,
-    correlation_id: UUID | None = None,
-) -> Callable[
-    [ModelEventEnvelope[object], ModelDispatchContext],
-    Awaitable[DispatchReturn],
-]:
-    """Create a no-op dispatch handler for lifecycle orchestrator topics.
-
-    Previously a fail-fast handler that raised RuntimeError; now a no-op
-    with structured logging so that upstream lifecycle commands (runtime-tick,
-    archive-memory, expire-memory) are gracefully acknowledged instead of
-    crashing the service (OMN-2437).
-
-    Args:
-        correlation_id: Optional fixed correlation ID for tracing.
-
-    Returns:
-        Async handler function with signature (envelope, context) -> str.
-    """
-    return create_lifecycle_noop_dispatch_handler(
-        topic_label="lifecycle",
-        correlation_id=correlation_id,
-    )
 
 
 # =============================================================================
@@ -1027,6 +1004,7 @@ def create_memory_dispatch_engine(
     semantic_compute_handler: object | None = None,
     expire_handler: ProtocolMemoryExpireHandler | None = None,
     retrieval_handler: HandlerMemoryRetrieval | None = None,
+    storage_handler: HandlerFileSystemAdapter | None = None,
 ) -> MessageDispatchEngine:
     """Create and configure a MessageDispatchEngine for OmniMemory domain.
 
@@ -1064,6 +1042,8 @@ def create_memory_dispatch_engine(
         retrieval_handler: Optional HandlerMemoryRetrieval built from settings.
             Without one the engine routes retrieval commands to a handler that
             holds no store, so every search is refused as not configured.
+        storage_handler: Optional storage handler serving memory-write-requested
+            commands. Without one a write command is nacked (OMN-26659).
 
     Returns:
         Frozen MessageDispatchEngine ready for dispatch.
@@ -1162,6 +1142,13 @@ def create_memory_dispatch_engine(
             ),
         )
     )
+
+    # --- Handler 3b: memory-write-requested (OMN-26659) ---
+    from omnimemory.nodes.node_memory_storage_effect.handlers.handler_memory_write_dispatch import (
+        register_memory_write_route,
+    )
+
+    register_memory_write_route(engine, storage_handler, publish_callback)
 
     # --- Handler 4: lifecycle orchestrator (OMN-6588) ---
     # Uses real HandlerMemoryLifecycle when components are available,
@@ -1512,7 +1499,6 @@ __all__ = [
     "create_expire_memory_dispatch_handler",
     "create_intent_classified_dispatch_handler",
     "create_intent_query_dispatch_handler",
-    "create_lifecycle_dispatch_handler",
     "create_lifecycle_noop_dispatch_handler",
     "create_memory_dispatch_engine",
     "create_memory_retrieval_dispatch_handler",

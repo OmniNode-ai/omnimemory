@@ -12,6 +12,7 @@ node_version: {major: 0, minor: 1, patch: 0}
 description: "Memory storage effect node for CRUD operations. P1A: FileSystem backend for snapshot persistence.
   Phase 2: PostgreSQL, Redis, and Pinecone backends."
 node_type: effect
+runtime_profiles: [effects]
 input_model: "ModelMemoryStorageRequest"
 output_model: "ModelMemoryStorageResponse"
 
@@ -99,7 +100,12 @@ handler_routing:
     minor: 0
     patch: 0
   routing_strategy: operation_match
-  handlers: []
+  handlers:
+    # Serves memory-write-requested commands from the bus (OMN-26659).
+    - operation: "write"
+      handler:
+        name: "create_memory_write_dispatch_handler"
+        module: "omnimemory.nodes.node_memory_storage_effect.handlers.handler_memory_write_dispatch"
   default_handler: "HandlerFileSystemAdapter"
 
 # === DEPENDENCIES ===
@@ -147,7 +153,7 @@ event_type:
   primary_events: ["memory_stored", "memory_retrieved", "memory_updated", "memory_deleted"]
   event_categories: ["memory", "effect", "storage"]
   publish_events: true
-  subscribe_events: false
+  subscribe_events: true
   event_routing: "memory"
   invocation_mode: "orchestrator"
 
@@ -186,8 +192,8 @@ validation_rules:
 #
 # Contains: topic suffixes (simple strings) + optional schema references.
 #
-# NOTE: This node is orchestrator-invoked (not subscription-driven).
-# It publishes CRUD operation events but does not subscribe to topics.
+# NOTE: A memory write command arrives on the bus topic below (OMN-26659);
+# the node publishes the CRUD operation outcome events.
 #
 # Topic naming: onex.{kind}.omnimemory.{event-name}.v{n}
 #   - kind=cmd for commands/inputs
@@ -200,8 +206,16 @@ event_bus:
     minor: 0
     patch: 0
 
-  # This node does not subscribe to topics (orchestrator-invoked)
-  subscribe_topics: []
+  # Topics this node subscribes to (receives commands from)
+  subscribe_topics:
+    - "onex.cmd.omnimemory.memory-write-requested.v1"
+
+  # Metadata for subscribed topics
+  subscribe_topic_metadata:
+    "onex.cmd.omnimemory.memory-write-requested.v1":
+      schema_ref: "omnimemory.nodes.node_memory_storage_effect.models.model_memory_storage_request.ModelMemoryStorageRequest"
+      description: "Memory write command. Carries a storage request (operation and snapshot); the storage
+        handler executes it and the outcome is published on memory-stored."
 
   # Topics this node publishes to (sends events to)
   publish_topics:
