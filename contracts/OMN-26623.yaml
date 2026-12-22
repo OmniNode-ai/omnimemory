@@ -1,0 +1,26 @@
+---
+schema_version: "1.0.0"
+ticket_id: OMN-26623
+title: omnimemory names omnibase-core dev-20261221092308-c0b38edbe005
+summary: >-
+  omnimemory's omnibase-core source tag, uv.lock record, pre-commit hook revs, CI references and check-handshake
+  ref move to dev-20261221092308-c0b38edbe005, so an omnimemory dev tag cut after this change pins the
+  core tag that omnimarket#8432 needs to move core, infra and memory together.
+is_seam_ticket: false
+interface_change: false
+interfaces_touched: []
+delivers: []
+requirements:
+  - id: req-omn26623-memory-core-pin-c0b38edb
+    statement: "omnimemory's omnibase-core source tag, its uv.lock record, its omnibase_core hook revs
+      and the check-handshake workflow ref name dev-20261221092308-c0b38edbe005 (commit c0b38edbe005433ded0e31522e18d9cb3d87f278)."
+    acceptance: []
+dod_evidence:
+  - id: dod-omn26623-memory-core-pin-c0b38edb
+    description: "The pin and hook-rev tests pass at the head, which names dev-20261221092308-c0b38edbe005,
+      and fail against the merge base, which names dev-20261219161842-18a7f14ef3f6."
+    source: manual
+    checks:
+      - check_type: test_passes
+        check_value: uv run --frozen pytest -q --no-cov tests/ci/test_core_pin_matches_lock.py tests/ci/test_hook_revs_omn27932.py
+        cwd: ${OMNI_HOME}/omnimemory
