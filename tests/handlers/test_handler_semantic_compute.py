@@ -30,6 +30,7 @@ Usage:
 
 from __future__ import annotations
 
+from typing import get_type_hints
 from uuid import UUID, uuid4
 
 import pytest
@@ -46,6 +47,10 @@ from omnimemory.models.intelligence import (
     ModelSemanticAnalysisResult,
     ModelSemanticEntity,
     ModelSemanticEntityList,
+)
+from omnimemory.nodes.node_semantic_analyzer_compute.models import (
+    ModelSemanticAnalyzerComputeRequest,
+    ModelSemanticAnalyzerComputeResponse,
 )
 
 # =============================================================================
@@ -1647,3 +1652,82 @@ class TestRetryBehavior:
 
         # Should have only tried once
         assert provider.call_count == 1
+
+
+# =============================================================================
+# Definition-B entrypoint (OMN-21762)
+# =============================================================================
+
+
+@pytest.mark.unit
+class TestHandle:
+    """``handle(request)`` takes one typed request and returns a typed response."""
+
+    def test_signature_is_typed_request_to_typed_response(self) -> None:
+        """The auto-wired entrypoint names the node's contract models."""
+        hints = get_type_hints(HandlerSemanticCompute.handle)
+
+        assert hints == {
+            "request": ModelSemanticAnalyzerComputeRequest,
+            "return": ModelSemanticAnalyzerComputeResponse,
+        }
+
+    @pytest.mark.asyncio
+    async def test_embed(self, handler: HandlerSemanticCompute) -> None:
+        """The embed operation returns the vector and the provider's model."""
+        response = await handler.handle(
+            ModelSemanticAnalyzerComputeRequest(operation="embed", content="Hello")
+        )
+
+        assert (response.status, response.operation) == ("success", "embed")
+        assert response.embedding == await handler.embed("Hello")
+        assert response.embedding_dimension == 1024
+        assert response.model_name == "fake-model-v1"
+
+    @pytest.mark.asyncio
+    async def test_extract_entities(self, handler: HandlerSemanticCompute) -> None:
+        """The extract_entities operation returns the entity list."""
+        response = await handler.handle(
+            ModelSemanticAnalyzerComputeRequest(
+                operation="extract_entities", content="John works at Google."
+            )
+        )
+
+        assert (response.status, response.operation) == ("success", "extract_entities")
+        assert response.entities is not None
+        assert "Google" in [e.text for e in response.entities.entities]
+        assert response.embedding is None
+
+    @pytest.mark.asyncio
+    async def test_analyze_carries_the_correlation_id(
+        self, handler: HandlerSemanticCompute
+    ) -> None:
+        """The analyze operation returns the analysis under the request's id."""
+        correlation_id = uuid4()
+
+        response = await handler.handle(
+            ModelSemanticAnalyzerComputeRequest(
+                operation="analyze",
+                content="John works at Google.",
+                correlation_id=correlation_id,
+            )
+        )
+
+        assert (response.status, response.operation) == ("success", "analyze")
+        assert response.result_id == correlation_id
+        assert response.embedding_dimension == 1024
+        assert response.entities is not None
+        assert response.complexity_score is not None
+
+    @pytest.mark.asyncio
+    async def test_refusal_is_a_typed_error_response(self) -> None:
+        """An uninitialized handler answers with status=error, not a raise."""
+        handler = HandlerSemanticCompute(container=ModelONEXContainer())
+
+        response = await handler.handle(
+            ModelSemanticAnalyzerComputeRequest(operation="embed", content="Hello")
+        )
+
+        assert (response.status, response.operation) == ("error", "embed")
+        assert response.error_message is not None
+        assert "RuntimeError" in response.error_message

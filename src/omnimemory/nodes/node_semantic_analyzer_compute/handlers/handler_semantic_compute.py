@@ -98,6 +98,10 @@ from omnimemory.models.intelligence import (
 from omnimemory.nodes.node_semantic_analyzer_compute.adapters.adapter_embedding_cache import (
     EmbeddingLruCache,
 )
+from omnimemory.nodes.node_semantic_analyzer_compute.models import (
+    ModelSemanticAnalyzerComputeRequest,
+    ModelSemanticAnalyzerComputeResponse,
+)
 
 if TYPE_CHECKING:
     from omnibase_core.container import ModelONEXContainer
@@ -910,6 +914,98 @@ class HandlerSemanticCompute:
     # =========================================================================
     # Core Operations
     # =========================================================================
+
+    async def handle(
+        self, request: ModelSemanticAnalyzerComputeRequest
+    ) -> ModelSemanticAnalyzerComputeResponse:
+        """Typed definition-B entrypoint the runtime binds.
+
+        Dispatches the request to the appropriate operation method based on
+        the operation type. This is the main entrypoint for the ONEX runtime.
+
+        Args:
+            request: The compute request with operation and content.
+
+        Returns:
+            Compute response with results or error information.
+        """
+        try:
+            match request.operation:
+                case "embed":
+                    embedding = await self.embed(
+                        content=request.content,
+                        model=request.model,
+                        correlation_id=request.correlation_id,
+                    )
+                    return ModelSemanticAnalyzerComputeResponse(
+                        status="success",
+                        operation="embed",
+                        embedding=embedding,
+                        embedding_dimension=len(embedding),
+                        model_name=self.embedding_provider.model_name,
+                    )
+
+                case "extract_entities":
+                    entity_list = await self.extract_entities(
+                        content=request.content,
+                        correlation_id=request.correlation_id,
+                    )
+                    return ModelSemanticAnalyzerComputeResponse(
+                        status="success",
+                        operation="extract_entities",
+                        entities=entity_list,
+                    )
+
+                case "analyze":
+                    result = await self.analyze(
+                        content=request.content,
+                        analysis_type=request.analysis_type,
+                        correlation_id=request.correlation_id,
+                    )
+
+                    # Use entity_list from the analysis result (already extracted
+                    # during analyze()). No duplicate extraction needed.
+                    return ModelSemanticAnalyzerComputeResponse(
+                        status="success",
+                        operation="analyze",
+                        embedding=result.semantic_vector
+                        if result.semantic_vector
+                        else None,
+                        embedding_dimension=len(result.semantic_vector)
+                        if result.semantic_vector
+                        else None,
+                        entities=result.entity_list,
+                        topics=result.topics,
+                        key_concepts=result.key_concepts,
+                        confidence_score=result.confidence_score,
+                        complexity_score=result.complexity_score,
+                        readability_score=result.readability_score,
+                        result_id=result.result_id,
+                        model_name=result.model_name,
+                        processing_time_ms=result.processing_time_ms,
+                    )
+
+                case _:
+                    # Defensive handling for type safety - Pydantic validates Literal types,
+                    # but this provides a clear error if reached (e.g., deserialization bypass)
+                    return ModelSemanticAnalyzerComputeResponse(
+                        status="error",
+                        operation=request.operation,
+                        error_message=f"Unknown operation: {request.operation}",
+                    )
+
+        except ValueError as e:
+            return ModelSemanticAnalyzerComputeResponse(
+                status="error",
+                operation=request.operation,
+                error_message=str(e),
+            )
+        except Exception as e:
+            return ModelSemanticAnalyzerComputeResponse(
+                status="error",
+                operation=request.operation,
+                error_message=f"Unexpected error: {type(e).__name__}: {e}",
+            )
 
     async def embed(
         self,

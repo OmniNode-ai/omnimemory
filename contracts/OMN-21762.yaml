@@ -3,53 +3,64 @@ schema_version: "1.0.0"
 ticket_id: "OMN-21762"
 title: "omnimemory handler-shape burn-down, slice rf1400-s2: handlers take one typed request and the runtime
   owns the envelope"
-summary: "The runtime tick handler takes a ModelRuntimeTick instead of an event envelope. The mock retrieval
-  handlers hold their snapshots, embeddings and edges in an injected StoreMockRetrieval, the semantic
-  compute handler holds its embeddings in a CacheEmbedding, and the lifecycle handler exposes the exempt
-  initialize and shutdown hooks. The agent learning helpers move to a scoring module and the expire-handler
-  protocol moves to protocols/."
+summary: "Pull request 695 cleared the slice's handler-shape findings. This change gives HandlerSemanticCompute,
+  a handler that slice touched, the typed handle(request) entrypoint, moves the operation dispatch into
+  it from the node, and records the lab run of the tests and the validator."
 is_seam_ticket: false
 interface_change: true
 interfaces_touched:
   - public_api
+delivers:
+  - AC2
+  - AC3
 requirements:
   - id: "req-handler-shape-slice"
-    statement: "The ValidatorHandlerShape count over the nine files of this slice is zero and no baseline
-      entry or suppression is added."
+    statement: "The ValidatorHandlerShape count over the slice paths is zero and no baseline entry or
+      suppression is added."
     acceptance:
       - id: "AC1"
-        statement: "AC1: ValidatorHandlerShape reports no finding for the slice files, and still reports
-          a mutating public method on a probe handler -- falsifier: uv run pytest tests/unit/runtime/test_handler_shape_burn_down.py
-          -q --no-cov fails at the merge base, where the slice files carry 14 findings"
+        statement: "AC1: the ValidatorHandlerShape count over the slice paths drops to zero and the repo
+          total drops by the slice size, with no baseline entry or suppression added -- falsifier: onex
+          run of runtime_validator_run with the handler-shape reference over omnimemory src before and
+          after, counts compared per rule"
   - id: "req-typed-request"
     statement: "The touched handlers take one typed request with no envelope inside the handler."
     acceptance:
       - id: "AC2"
-        statement: "AC2: HandlerMemoryTick.handle takes a ModelRuntimeTick and the lifecycle, retrieval
-          and semantic tests pass over the touched modules -- falsifier: uv run pytest tests/unit/nodes/test_memory_lifecycle_orchestrator
-          tests/nodes/node_memory_retrieval_effect tests/unit/runtime -q --no-cov"
+        statement: "AC2: touched handlers are definition-B handle(request) with typed request and response
+          models and no envelope inside the handler -- falsifier: uv run pytest tests/unit -q over the
+          touched modules plus the validator re-run on the slice paths"
+  - id: "req-lab-proof"
+    statement: "The pull request is titled with the ticket id and carries lab proof."
+    acceptance:
+      - id: "AC3"
+        statement: "AC3: the slice lands as one PR titled with this ticket id and carries lab proof of
+          the tests and the validator re-run -- falsifier: uv run pytest tests/unit -q on the lab through
+          lab-run at the PR head, receipt path in the PR body"
 evidence_requirements:
   - kind: "tests"
-    description: "The slice files have no handler-shape finding and the validator still flags a mutating
-      probe."
-    command: "uv run pytest tests/unit/runtime/test_handler_shape_burn_down.py -q --no-cov"
+    description: "The semantic compute handler answers a typed request and the slice files have no handler-shape
+      finding."
+    command: "uv run pytest tests/handlers/test_handler_semantic_compute.py tests/unit/runtime/test_handler_shape_burn_down.py
+      -q --no-cov"
 emergency_bypass:
   enabled: false
   justification: ""
   follow_up_ticket_id: ""
 dod_evidence:
-  - id: "dod-omn21762-handler-shape-slice"
-    description: "AC1: the slice files carry no ValidatorHandlerShape finding."
-    source: "manual"
-    checks:
-      - check_type: "test_passes"
-        check_value: "uv run pytest tests/unit/runtime/test_handler_shape_burn_down.py -q --no-cov"
-    binds_ac: ["AC1"]
   - id: "dod-omn21762-typed-request"
-    description: "AC2: the tick handler takes a typed request and the touched modules' tests pass."
+    description: "AC2: HandlerSemanticCompute.handle takes a typed request and returns a typed response,
+      and the slice files carry no handler-shape finding."
     source: "manual"
     checks:
       - check_type: "test_passes"
-        check_value: "uv run pytest tests/unit/nodes/test_memory_lifecycle_orchestrator tests/nodes/node_memory_retrieval_effect
-          tests/unit/runtime -q --no-cov"
+        check_value: "uv run pytest tests/handlers/test_handler_semantic_compute.py tests/unit/runtime/test_handler_shape_burn_down.py
+          -q --no-cov"
     binds_ac: ["AC2"]
+  - id: "dod-omn21762-unit-suite"
+    description: "AC3: the unit suite passes at the pull request head."
+    source: "manual"
+    checks:
+      - check_type: "test_passes"
+        check_value: "uv run pytest tests/unit -q --no-cov"
+    binds_ac: ["AC3"]
