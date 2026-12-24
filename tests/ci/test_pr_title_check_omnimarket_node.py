@@ -78,7 +78,16 @@ def test_workflow_calls_the_core_reusable_with_only_its_parameters() -> None:
     assert job["permissions"] == {"contents": "read"}
     assert not {"steps", "runs-on", "if", "needs", "name"} & job.keys()
     assert workflow[True] == {
-        "pull_request": {"types": ["opened", "edited", "synchronize", "reopened"]},
+        "pull_request": {
+            "types": [
+                "opened",
+                "edited",
+                "synchronize",
+                "reopened",
+                "ready_for_review",
+                "converted_to_draft",
+            ]
+        },
         "merge_group": {"types": ["checks_requested"]},
     }
 

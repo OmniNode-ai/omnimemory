@@ -32,6 +32,7 @@ name: Public Repo Hygiene
 
 on:
   pull_request:
+    types: [opened, synchronize, reopened, ready_for_review, converted_to_draft]
     branches: [dev]
 
 concurrency:
