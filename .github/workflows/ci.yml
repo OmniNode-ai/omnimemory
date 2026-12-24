@@ -9,7 +9,7 @@ on:
   pull_request:
     branches: [main, dev]
     # OMN-18854: marking a draft ready must re-evaluate evidence admission.
-    types: [opened, synchronize, reopened, ready_for_review]
+    types: [opened, synchronize, reopened, ready_for_review, converted_to_draft]
   merge_group:
   workflow_dispatch:
 
@@ -83,6 +83,7 @@ jobs:
   # Blocks new migrations when .migration_freeze exists (DB-per-repo refactor OMN-2055)
   # SYNC: Pre-commit hook 'migration-freeze-check' at pre-commit stage
   migration-freeze:
+    if: ${{ !github.event.pull_request.draft }}
     name: Migration Freeze Check
     runs-on: ubuntu-latest
     timeout-minutes: 5
@@ -100,6 +101,7 @@ jobs:
 
   # Phase 1 - Code Quality
   lint:
+    if: ${{ !github.event.pull_request.draft }}
     name: Code Quality
     runs-on: ubuntu-latest
     timeout-minutes: 10
@@ -128,9 +130,13 @@ jobs:
       # Both pre-commit and CI use same flags for consistent output
       - name: Run mypy type checking (strict)
         run: uv run --with 'mypy>=1.14.0,<2.0.0' --with 'types-pyyaml>=6.0.12.20250915' --with 'types-cachetools>=6.2.0' mypy --show-error-codes --no-error-summary src/omnimemory
+      - name: Draft pull requests run one quick check only (OMN-26815)
+        run: >-
+          uv run --no-project --with pytest==8.3.3 --with pyyaml==6.0.2 pytest --noconftest -c /dev/null --rootdir=. -p no:cacheprovider tests/ci/test_draft_runs_nothing_omn26815.py -q
 
   # Phase 1 - Pyright Type Checking
   pyright:
+    if: ${{ !github.event.pull_request.draft }}
     name: Pyright Type Checking
     runs-on: ubuntu-latest
     timeout-minutes: 10
@@ -152,6 +158,7 @@ jobs:
 
   # Phase 1 - ONEX Validation
   onex-validation:
+    if: ${{ !github.event.pull_request.draft }}
     name: ONEX Validation
     runs-on: ubuntu-latest
     timeout-minutes: 30
@@ -263,6 +270,7 @@ jobs:
   # SYNC: Pre-commit hook 'validate-no-transport-imports' (omnibase_core remote hook)
   # OMN-13283: consolidated into omnibase_core; runs the canonical core validator.
   transport-import-guard:
+    if: ${{ !github.event.pull_request.draft }}
     name: Transport Import Guard
     runs-on: ubuntu-latest
     timeout-minutes: 5
@@ -286,6 +294,7 @@ jobs:
   # SYNC: Pre-commit hook 'contract-linter' at pre-commit stage
   # Added: OMN-2218
   contract-validation:
+    if: ${{ !github.event.pull_request.draft }}
     name: Contract Validation
     runs-on: ubuntu-latest
     timeout-minutes: 5
@@ -316,6 +325,7 @@ jobs:
   # SYNC: Pre-commit hook 'node-purity' (omnibase_core remote hook)
   # OMN-13283: consolidated into omnibase_core; runs the canonical core validator.
   io-audit:
+    if: ${{ !github.event.pull_request.draft }}
     name: I/O Audit
     runs-on: ubuntu-latest
     timeout-minutes: 5
@@ -341,7 +351,8 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 5
     # Skip on fork PRs - forks may not have access to cross-repo checkout
-    if: github.event.pull_request.head.repo.full_name == github.repository || github.event_name != 'pull_request'
+    if: >-
+      ${{ !github.event.pull_request.draft && (github.event.pull_request.head.repo.full_name == github.repository || github.event_name != 'pull_request') }}
     steps:
       - name: Checkout code
         uses: actions/checkout@v7
@@ -449,6 +460,7 @@ jobs:
 
   # Phase 2b - Test Suite (matrix-parallel, OMN-10762)
   test:
+    if: ${{ !github.event.pull_request.draft }}
     name: Tests (${{ matrix.index }}/${{ needs.test-select.outputs.split_count }})
     needs: [test-select]
     runs-on: ubuntu-latest
@@ -517,7 +529,7 @@ jobs:
     name: Tests Gate
     needs: [test-select, test]
     runs-on: ubuntu-latest
-    if: always()
+    if: ${{ !github.event.pull_request.draft && always() }}
     steps:
       - name: Check all shards passed
         run: |
@@ -551,6 +563,7 @@ jobs:
   # External-service checks WARN only (not FAIL) — structural failures remain FAIL.
   # Conditional: only runs if the `onex compliance` command is available.
   compliance:
+    if: ${{ !github.event.pull_request.draft }}
     name: Contract Compliance
     runs-on: ubuntu-latest
     timeout-minutes: 10
@@ -602,7 +615,8 @@ jobs:
     # OMN-19998: public repository, GitHub-hosted runner only (RULING 2026-10-16T07:07:09Z).
     # OMN-20074 S6: validate this repository's contracts with locked core.
     runs-on: ubuntu-latest
-    if: github.event_name == 'pull_request' || github.event_name == 'merge_group' || github.event_name == 'push'
+    if: >-
+      ${{ !github.event.pull_request.draft && (github.event_name == 'pull_request' || github.event_name == 'merge_group' || github.event_name == 'push') }}
     steps:
       - uses: actions/checkout@v7
       - uses: astral-sh/setup-uv@v7
@@ -647,6 +661,7 @@ jobs:
           PY
 
   no-noncanonical-lifecycle-classes:
+    if: ${{ !github.event.pull_request.draft }}
     name: no-noncanonical-lifecycle-classes
     # OMN-14350: non-canonical lifecycle-class ratchet. Unconditional (never skips);
     # wired into required CI Summary via needs: + strict success-only verdict check.
@@ -673,6 +688,7 @@ jobs:
             src/omnimemory
 
   shape-gate-independence:
+    if: ${{ !github.event.pull_request.draft }}
     name: Shape-Gate Independence (OMN-20298)
     # OMN-20298: no shape-gate detector may depend on the change-control preflight.
     # Unconditional (no needs, no if); wired into required CI Summary via needs: +
@@ -715,6 +731,7 @@ jobs:
   # Wired into the required `CI Summary` context through needs: below, with a
   # strict success-only verdict, so it gates merges rather than advising.
   detect-secrets:
+    if: ${{ !github.event.pull_request.draft }}
     name: Detect Secrets
     runs-on: ubuntu-latest
     timeout-minutes: 5
@@ -784,6 +801,7 @@ jobs:
   # Unconditional: no `if:`, no `needs:`. The positive-control step plants a
   # bad sample on every run and fails unless the ratchet refuses it.
   canonical-file-shape:
+    if: ${{ !github.event.pull_request.draft }}
     name: Canonical File Shape (OMN-20304)
     runs-on: ubuntu-latest
     timeout-minutes: 15
@@ -909,6 +927,7 @@ jobs:
   # Same core dev-merge tag as the check-public-runner-placement pre-commit hook.
   # Unconditional: no `if:`, no `needs:`; a CI Summary member below.
   public-runner-placement:
+    if: ${{ !github.event.pull_request.draft }}
     name: Public Runner Placement (OMN-19998)
     runs-on: ubuntu-latest
     timeout-minutes: 10
@@ -957,6 +976,7 @@ jobs:
   # read from the pinned core checkout, so this repository cannot widen them. Same core
   # dev-merge tag as the core hooks in .pre-commit-config.yaml; a CI Summary member below.
   dependency-pins:
+    if: ${{ !github.event.pull_request.draft }}
     uses: OmniNode-ai/omnibase_core/.github/workflows/dependency-pins.yml@dev-20261221092308-c0b38edbe005
     permissions:
       contents: read
@@ -968,6 +988,13 @@ jobs:
     if: always()
 
     steps:
+      - name: Refuse a draft
+        id: draft-refusal
+        if: github.event.pull_request.draft
+        run: |
+          echo "::error::This pull request is a draft. Mark it ready for review to run the tests."
+          exit 1
+
       - name: Check test results
         run: |
           # OMN-14350: strict fail-closed gate on the non-canonical lifecycle-class
@@ -1071,6 +1098,7 @@ jobs:
           fi
 
   ai-slop-check:
+    if: ${{ !github.event.pull_request.draft }}
     name: AI-Slop Pattern Check (strict, PR diff)
     runs-on: ubuntu-latest
     steps:
@@ -1106,6 +1134,7 @@ jobs:
   # loopback URL literal is refused and an untouched file is not re-judged. Same core
   # dev-merge tag as the hook; a CI Summary member above.
   localhost-url-check:
+    if: ${{ !github.event.pull_request.draft }}
     name: Localhost URL Check (PR diff)
     runs-on: ubuntu-latest
     timeout-minutes: 10

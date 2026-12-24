@@ -33,6 +33,7 @@ name: PyPI Pin Resolvability
 
 on:
   pull_request:
+    types: [opened, synchronize, reopened, ready_for_review, converted_to_draft]
   merge_group:
   schedule:
     # 06:23 UTC daily, off the hour and before the 07:11 release train.
@@ -48,7 +49,8 @@ permissions:
 
 jobs:
   pin-resolvability:
-    name: pypi-pin-resolvability
+    if: ${{ !github.event.pull_request.draft }}
+    name: ${{ github.event.pull_request.draft && 'pypi-pin-resolvability (draft, not run)' || 'pypi-pin-resolvability' }}
     # OMN-19998: public repository, GitHub-hosted runner only (RULING 2026-10-16T07:07:09Z).
     runs-on: ubuntu-latest
     timeout-minutes: 30

@@ -35,7 +35,7 @@ name: Auto-Merge
 
 on:
   pull_request:
-    types: [opened, ready_for_review]
+    types: [opened, ready_for_review, converted_to_draft]
   pull_request_review:
     types: [submitted, dismissed]
   check_suite:
@@ -69,6 +69,7 @@ concurrency:
 
 jobs:
   auto-merge:
+    if: ${{ !github.event.pull_request.draft }}
     name: Enable Auto-Merge
     runs-on: ubuntu-latest
     steps:

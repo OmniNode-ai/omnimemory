@@ -5,6 +5,7 @@ name: docs-validate
 
 on:
   pull_request:
+    types: [opened, synchronize, reopened, ready_for_review, converted_to_draft]
   push:
     branches: [main, 'hotfix/**']
   merge_group:
@@ -15,4 +16,5 @@ concurrency:
 
 jobs:
   call:
+    if: ${{ !github.event.pull_request.draft }}
     uses: OmniNode-ai/omnibase_core/.github/workflows/validate-docs.yml@35664cc30ca4bab02da4cac1d55786623db9a452

@@ -8,6 +8,7 @@ on:
   push:
     branches: [main, dev]
   pull_request:
+    types: [opened, synchronize, reopened, ready_for_review, converted_to_draft]
     branches: [main, dev]
   merge_group:
   workflow_dispatch:
@@ -18,6 +19,7 @@ concurrency:
 
 jobs:
   validate-validator-requirements:
+    if: ${{ !github.event.pull_request.draft }}
     name: Enforce validator-requirements.yaml (OMN-13291)
     # OMN-19998: public repository, GitHub-hosted runner only (RULING 2026-10-16T07:07:09Z).
     runs-on: ubuntu-latest
