@@ -42,7 +42,6 @@ concurrency:
 
 jobs:
   kb-doc-gate:
-    if: ${{ !github.event.pull_request.draft }}
     uses: OmniNode-ai/omniclaude/.github/workflows/kb-doc-gate-reusable.yml@b6ca3729f2a9b70ae6518a8c46d08f3c1ebb8c60
     with:
       mode: strict

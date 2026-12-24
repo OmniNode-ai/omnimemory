@@ -158,12 +158,17 @@ jobs:
 
   # Phase 1 - ONEX Validation
   onex-validation:
-    if: ${{ !github.event.pull_request.draft }}
     name: ONEX Validation
     runs-on: ubuntu-latest
     timeout-minutes: 30
 
     steps:
+      - name: Refuse a draft
+        id: draft-refusal
+        if: github.event.pull_request.draft
+        run: |
+          echo "::error::This pull request is a draft. Mark it ready for review to run the tests."
+          exit 1
       - name: Checkout code
         uses: actions/checkout@v7
 
@@ -247,7 +252,7 @@ jobs:
         run: uv run --isolated --no-project --with "omnibase-core==0.47.23" python -m omnibase_core.validators.gitignore_baseline .
 
       - name: ONEX validation summary
-        if: always()
+        if: ${{ !github.event.pull_request.draft && always() }}
         run: |
           echo "## ONEX Validation" >> $GITHUB_STEP_SUMMARY
           echo "" >> $GITHUB_STEP_SUMMARY
@@ -460,7 +465,6 @@ jobs:
 
   # Phase 2b - Test Suite (matrix-parallel, OMN-10762)
   test:
-    if: ${{ !github.event.pull_request.draft }}
     name: Tests (${{ matrix.index }}/${{ needs.test-select.outputs.split_count }})
     needs: [test-select]
     runs-on: ubuntu-latest
@@ -927,7 +931,6 @@ jobs:
   # Same core dev-merge tag as the check-public-runner-placement pre-commit hook.
   # Unconditional: no `if:`, no `needs:`; a CI Summary member below.
   public-runner-placement:
-    if: ${{ !github.event.pull_request.draft }}
     name: Public Runner Placement (OMN-19998)
     runs-on: ubuntu-latest
     timeout-minutes: 10
@@ -935,6 +938,12 @@ jobs:
       # The core dev-merge tag that is also the pre-commit hook's rev.
       RUNNER_PLACEMENT_CORE: "omnibase-core @ git+${{ github.server_url }}/${{ github.repository_owner }}/omnibase_core@dev-20261221092308-c0b38edbe005"
     steps:
+      - name: Refuse a draft
+        id: draft-refusal
+        if: github.event.pull_request.draft
+        run: |
+          echo "::error::This pull request is a draft. Mark it ready for review to run the tests."
+          exit 1
       - name: Checkout code
         uses: actions/checkout@v7
         with:
@@ -994,7 +1003,6 @@ jobs:
         run: |
           echo "::error::This pull request is a draft. Mark it ready for review to run the tests."
           exit 1
-
       - name: Check test results
         run: |
           # OMN-14350: strict fail-closed gate on the non-canonical lifecycle-class

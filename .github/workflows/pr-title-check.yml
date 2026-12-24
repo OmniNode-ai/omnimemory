@@ -16,7 +16,6 @@ concurrency:
 
 jobs:
   pr-title:
-    if: ${{ !github.event.pull_request.draft }}
     # OMN-17427: the check runs from omnibase_core's reusable, the one copy every
     # repository of the same type calls. The caller job id `pr-title` and the
     # reusable's job `check-title` compose the required context

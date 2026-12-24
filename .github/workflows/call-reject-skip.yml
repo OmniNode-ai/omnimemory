@@ -28,6 +28,5 @@ permissions:
 
 jobs:
   call-reject-skip-token:
-    if: ${{ !github.event.pull_request.draft }}
     uses: OmniNode-ai/omniclaude/.github/workflows/reject-deploy-gate-skip.yml@b6ca3729f2a9b70ae6518a8c46d08f3c1ebb8c60
     secrets: inherit
