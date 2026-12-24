@@ -1,0 +1,36 @@
+---
+schema_version: "1.0.0"
+ticket_id: OMN-28274
+title: The error sanitizer removes an address that carries a password, with or without a path
+summary: >-
+  The connection-string pattern of the error sanitizer no longer requires a path after the host. A test
+  through the public sanitizer function covers each scheme with and without port, path and query.
+is_seam_ticket: false
+interface_change: false
+interfaces_touched: []
+delivers:
+  - AC1
+  - AC2
+requirements:
+  - id: req-omn28274-address-without-path
+    statement: "The sanitized error text holds no password from an address, with or without a path."
+    acceptance:
+      - id: AC1
+        statement: "a test through the public sanitizer function, over each scheme with and without port,
+          path and query, fails on dev and passes on the change -- falsifier: uv run pytest tests/unit/adapters/test_adapter_error_sanitizer_connection_strings.py
+          -q"
+      - id: AC2
+        statement: "an address without credentials stays unchanged -- falsifier: uv run pytest tests/unit/adapters/test_adapter_error_sanitizer_connection_strings.py
+          -q -k without_credentials"
+dod_evidence:
+  - id: dod-omn28274-address-without-path
+    description: "The sanitizer address tests pass at the head and fail at the merge base."
+    source: manual
+    binds_ac:
+      - AC1
+      - AC2
+    checks:
+      - check_type: test_passes
+        check_value: uv run pytest tests/unit/adapters/test_adapter_error_sanitizer_connection_strings.py
+          -q -n 0
+        cwd: ${OMNI_HOME}/omnimemory

@@ -47,7 +47,7 @@ _CREDENTIAL_PATTERNS: list[Pattern[str]] = [
 
 # Connection string patterns - detect any scheme carrying credentials in its authority
 _CONNECTION_STRING_PATTERNS: list[Pattern[str]] = [
-    re.compile(r"\b[a-z][a-z0-9+.-]*://[^@\s]+@[^/\s]+/[^\s]*", re.IGNORECASE),
+    re.compile(r"\b[a-z][a-z0-9+.-]*://[^@\s]+@[^/\s]+(?:/[^\s]*)?", re.IGNORECASE),
 ]
 
 # IP address patterns - detect IPv4 and IPv6 addresses

@@ -40,6 +40,34 @@ class TestConnectionStringRedaction:
         assert password not in message
         assert "[REDACTED]" in message
 
+    @pytest.mark.parametrize(
+        "scheme",
+        [
+            "postgresql",
+            "postgres",
+            "mysql",
+            "mongodb",
+            "mongodb+srv",
+            "redis",
+            "rediss",
+            "bolt",
+            "amqp",
+        ],
+    )
+    @pytest.mark.parametrize("port", ["", ":5432"])
+    @pytest.mark.parametrize("path", ["", "/", "/app"])
+    @pytest.mark.parametrize("query", ["", "?timeout=5"])
+    def test_address_is_redacted_with_or_without_port_path_and_query(
+        self, scheme: str, port: str, path: str, query: str
+    ) -> None:
+        marker = "Zq7invented"
+        userinfo = "svc" + ":" + marker
+        address = scheme + "://" + userinfo + "@" + "db.internal" + port + path + query
+
+        message = sanitize_error(Exception(f"connect failed for {address}"))
+
+        assert message == "Exception: connect failed for [REDACTED]"
+
     def test_url_without_credentials_is_left_alone(self) -> None:
         message = sanitize_error(
             Exception("fetch failed for https://example.com/a/b"),
