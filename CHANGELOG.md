@@ -1,3 +1,13 @@
+## v0.18.24 (2026-12-25)
+
+### Release
+- Cut omnimemory from dev at 0.18.24 by the scheduled release train.
+- 1 release-relevant commit(s) merged since v0.18.23.
+- Opened by the release train, which cuts only when the repo's declared lab-evidence premise holds for the exact candidate commit.
+
+### Included Since v0.18.23
+- fix: sanitize an address with a password when no path follows the host (#774)
+
 ## v0.18.23 (2026-12-22)
 
 ### Release
