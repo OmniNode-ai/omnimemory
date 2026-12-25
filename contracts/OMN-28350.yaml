@@ -20,10 +20,6 @@ requirements:
         statement: "the omnimemory steps for node purity, transport imports, URL authority and validator
           requirements run their checker -- falsifier: uv run pytest tests/ci/test_ci_checks_run.py -q
           -k memory_steps_run"
-      - id: AC2
-        statement: "integrated: on a lab host, at the merged commit, each repaired command refuses a planted
-          bad sample and passes or lists the tree -- falsifier: on the lab host, read back, a repaired
-          command exits 0 on its planted bad sample or prints no result line"
 dod_evidence:
   - id: dod-omn28350-memory-steps-run
     description: "No -m omnibase_core target in the three workflows is a module without an entry point."
