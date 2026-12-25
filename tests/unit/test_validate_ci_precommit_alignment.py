@@ -695,3 +695,25 @@ class TestAlignmentCount:
             f"expected {expected_count}. If you added or removed entries, "
             f"update expected_count in this test."
         )
+
+
+@pytest.mark.unit
+class TestRuntimeModuleAlignments:
+    """Verify runtime module alignment descriptions for selected hooks and nodes."""
+
+    @pytest.mark.parametrize(
+        ("hook_id", "node"),
+        [
+            ("validate-no-transport-imports", "transport_import"),
+            ("node-purity", "node_purity"),
+        ],
+    )
+    def test_runtime_module_alignment(
+        self,
+        hook_id: str,
+        node: str,
+    ) -> None:
+        descriptions: dict[str, str] = {
+            hook: description for hook, _job, description in EXPECTED_ALIGNMENTS
+        }
+        assert descriptions[hook_id] == (f"runtime_{node}_check")

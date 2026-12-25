@@ -293,7 +293,7 @@ jobs:
       - name: Validate no transport imports in nodes (ARCH-002)
         run: |
           files=$(find src/omnimemory -name '*.py' -not -path '*/runtime/*')
-          uv run python -m omnibase_core.validation.validator_transport_import $files
+          uv run python -m omnibase_core.nodes.node_transport_import_check_compute.runtime_transport_import_check $files
 
   # Phase 1 - Contract Validation
   # SYNC: Pre-commit hook 'contract-linter' at pre-commit stage
@@ -348,7 +348,7 @@ jobs:
       - name: Run node-purity audit
         run: |
           files=$(find src/omnimemory/nodes -name '*.py')
-          uv run python -m omnibase_core.validation.validator_node_purity $files
+          uv run python -m omnibase_core.nodes.node_node_purity_check_compute.runtime_node_purity_check $files
 
   # Phase 1 - Architecture Handshake Verification
   check-handshake:

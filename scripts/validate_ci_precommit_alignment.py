@@ -12,8 +12,6 @@ It checks:
 2. Every pre-commit validation hook has a corresponding CI job
 3. The required-checks manifest is current
 
-This prevents "works locally, fails in CI" (or vice versa) drift.
-
 Usage:
     python scripts/validate_ci_precommit_alignment.py
     python scripts/validate_ci_precommit_alignment.py --verbose
@@ -22,9 +20,6 @@ Exit codes:
     0 - Aligned (no drift detected)
     1 - Drift detected
     2 - File parsing error
-
-Reference: omniintelligence scripts/validate_ci_precommit_alignment.py
-Added for OMN-2218: Phase 7 CI Infrastructure Alignment
 """
 
 from __future__ import annotations
@@ -111,9 +106,9 @@ EXPECTED_ALIGNMENTS: list[tuple[str, str, str]] = [
     (
         "validate-no-transport-imports",
         "transport-import-guard",
-        "validator_transport_import",
+        "runtime_transport_import_check",
     ),
-    ("node-purity", "io-audit", "validator_node_purity"),
+    ("node-purity", "io-audit", "runtime_node_purity_check"),
     ("contract-linter", "contract-validation", "contract_linter"),
     # AI-slop pattern checker
     ("check-ai-slop", "ai-slop-check", "runtime_ai_slop_check"),
