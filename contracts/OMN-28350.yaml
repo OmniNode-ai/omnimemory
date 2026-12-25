@@ -1,0 +1,33 @@
+---
+schema_version: "1.0.0"
+ticket_id: OMN-28350
+title: The omnimemory CI steps for node purity, transport imports, URL authority and validator requirements
+  check again
+summary: >-
+  Four workflow steps ran omnibase_core modules with no entry point, so they checked nothing and exited
+  0. They run the runtime modules now, the alignment script names the two it lists, and a test refuses
+  a silent target.
+is_seam_ticket: false
+interface_change: false
+interfaces_touched: []
+delivers:
+  - AC1
+requirements:
+  - id: req-omn28350-steps-check
+    statement: "The four omnimemory CI steps run their checker."
+    acceptance:
+      - id: AC1
+        statement: "the omnimemory steps for node purity, transport imports, URL authority and validator
+          requirements run their checker -- falsifier: uv run pytest tests/ci/test_ci_checks_run.py -q
+          -k memory_steps_run"
+dod_evidence:
+  - id: dod-omn28350-memory-steps-run
+    description: "No -m omnibase_core target in the three workflows is a module without an entry point."
+    source: manual
+    execution_scope: hosted_and_local
+    binds_ac:
+      - AC1
+    checks:
+      - check_type: test_passes
+        check_value: uv run pytest tests/ci/test_ci_checks_run.py -q -k memory_steps_run
+        cwd: ${OMNI_HOME}/omnimemory
