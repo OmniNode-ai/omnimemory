@@ -4,7 +4,7 @@
 """OMN-25507: the omnibase-core source names one revision everywhere.
 
 pyproject.toml, uv.lock and the check-handshake workflow must all name the
-dev-20261221092308-c0b38edbe005 tag. The lock additionally records the
+dev-20261225082526-7225d4e68f40 tag. The lock additionally records the
 resolved commit, which the handshake workflow checks out by raw sha, so the
 three references are only consistent when the sha extends the tag suffix.
 """
@@ -20,7 +20,7 @@ pytestmark = pytest.mark.unit
 
 REPO_ROOT = Path(__file__).resolve().parents[2]
 
-EXPECTED_CORE_TAG = "dev-20261221092308-c0b38edbe005"
+EXPECTED_CORE_TAG = "dev-20261225082526-7225d4e68f40"
 CORE_GIT_URL = "https://github.com/OmniNode-ai/omnibase_core.git"
 EXPECTED_CORE_GIT = f"{CORE_GIT_URL}?tag={EXPECTED_CORE_TAG}"
 

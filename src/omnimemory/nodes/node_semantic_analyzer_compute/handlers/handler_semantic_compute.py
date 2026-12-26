@@ -514,7 +514,12 @@ class HandlerSemanticCompute:
         await handler.shutdown()
     """
 
-    def __init__(self, container: ModelONEXContainer) -> None:
+    def __init__(
+        self,
+        container: ModelONEXContainer,
+        *,
+        clock: Callable[[], float] = time.perf_counter,
+    ) -> None:
         """Initialize the semantic compute handler with container.
 
         The handler is not ready for use until initialize() is called.
@@ -524,8 +529,10 @@ class HandlerSemanticCompute:
 
         Args:
             container: ONEX container for dependency injection.
+            clock: Monotonic seconds source used to time operations.
         """
         self._container = container
+        self._clock = clock
         self._config: ModelHandlerSemanticComputeConfig | None = None
         self._embedding_provider: ProtocolEmbeddingProvider | None = None
         self._llm_provider: ProtocolLLMProvider | None = None
@@ -1089,9 +1096,9 @@ class HandlerSemanticCompute:
                 "Note: Limited to single capitalized words. For multi-word entities, "
                 "dates, and context-aware classification, use entity_extraction_mode=BEST_EFFORT."
             )
-            start_time = time.perf_counter()
+            start_time = self._clock()
             entities = self._extract_entities_heuristic(content)
-            elapsed = time.perf_counter() - start_time
+            elapsed = self._clock() - start_time
 
             # Warn if heuristic took unexpectedly long (shouldn't happen)
             if elapsed > self._config.policy_config.timeout_seconds:
@@ -1194,7 +1201,7 @@ class HandlerSemanticCompute:
             )
 
         correlation_id = correlation_id or uuid4()
-        start_time = time.perf_counter()
+        start_time = self._clock()
 
         # Initialize result components
         embedding: list[float] = []
@@ -1221,7 +1228,7 @@ class HandlerSemanticCompute:
         if analysis_type == "full":
             topics = self._extract_topics_heuristic(content)
 
-        processing_time_ms = int((time.perf_counter() - start_time) * 1000)
+        processing_time_ms = int((self._clock() - start_time) * 1000)
 
         return ModelSemanticAnalysisResult(
             result_id=correlation_id,
