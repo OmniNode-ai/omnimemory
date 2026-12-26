@@ -21,7 +21,9 @@ CONSERVATISM RULES (prevent thrashing on weak evidence):
 from __future__ import annotations
 
 from collections import Counter
+from collections.abc import Callable
 from datetime import datetime, timezone
+from functools import partial
 from typing import TYPE_CHECKING
 
 from omnimemory.enums import EnumPreferredTone, EnumTechnicalLevel
@@ -55,13 +57,18 @@ _DOMAIN_INCREMENT = 0.1
 # Domain familiarity cap
 _DOMAIN_CAP = 1.0
 
+# Default clock for the ``created_at`` stamp; callers inject their own.
+_UTC_NOW: Callable[[], datetime] = partial(datetime.now, timezone.utc)
+
 
 def classify_persona(
     request: ModelPersonaClassifyRequest,
+    *,
+    clock: Callable[[], datetime] = _UTC_NOW,
 ) -> ModelPersonaClassifyResult:
     """Incrementally update persona profile from new signals.
 
-    Pure function — no I/O, no side effects.
+    No I/O, no side effects; the only time source is the injected ``clock``.
     """
     signals = request.signals
     existing = request.existing_profile
@@ -93,7 +100,7 @@ def classify_persona(
     # Compute session count and version
     session_count = (existing.session_count if existing else 0) + 1
     persona_version = (existing.persona_version if existing else 0) + 1
-    now = datetime.now(tz=timezone.utc)
+    now = clock()
 
     persona = ModelUserPersonaV1(
         user_id=request.user_id,
@@ -251,7 +258,12 @@ class HandlerPersonaClassify:
     stays the standalone/test entry point.
     """
 
-    def __init__(self, container: ModelONEXContainer | None = None) -> None:
+    def __init__(
+        self,
+        container: ModelONEXContainer | None = None,
+        *,
+        clock: Callable[[], datetime] = _UTC_NOW,
+    ) -> None:
         """Initialize the handler.
 
         Args:
@@ -260,8 +272,10 @@ class HandlerPersonaClassify:
                 boot-injectable. Classification is pure, so nothing is resolved
                 from it; it is optional so the handler stays constructible in a
                 unit test without standing up a container.
+            clock: Source of the persona ``created_at`` stamp.
         """
         self._container = container
+        self._clock = clock
 
     def handle(
         self, request: ModelPersonaClassifyRequest
@@ -274,4 +288,4 @@ class HandlerPersonaClassify:
         Returns:
             The updated persona snapshot, or an ``insufficient_data`` result.
         """
-        return classify_persona(request)
+        return classify_persona(request, clock=self._clock)
