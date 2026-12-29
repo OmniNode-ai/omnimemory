@@ -1,0 +1,59 @@
+---
+schema_version: "1.0.0"
+ticket_id: OMN-28693
+title: A semantic health check timeout outside its declared limits is refused from the environment
+summary: >-
+  The semantic compute policy config validates the values its default factories read from the node contract
+  descriptor, refuses a non-finite health check timeout and refuses an empty model name.
+is_seam_ticket: false
+interface_change: false
+interfaces_touched: []
+delivers:
+  - AC1
+  - AC2
+requirements:
+  - id: req-omn28693-descriptor-limits
+    statement: "Values the semantic compute policy config reads from the node contract are held to their
+      declared limits."
+    acceptance:
+      - id: AC1
+        statement: "A zero, negative, nan or infinite health check timeout from the environment is refused
+          when the settings are built, and 3.5 is accepted -- falsifier: uv run pytest tests/unit/runtime/test_memory_runtime_timeout_settings.py
+          -k \"semantic and health\" -q"
+      - id: AC2
+        statement: "Every value in the class that comes from the node contract is checked against its
+          declared limits, including the four model names -- falsifier: uv run pytest tests/unit -k \"semantic_compute_policy_config
+          and descriptor\" -q"
+dod_evidence:
+  - id: dod-omn28693-health-check-timeout
+    description: "The health check timeout tests pass at the head and fail at the merge base."
+    source: manual
+    binds_ac:
+      - AC1
+    checks:
+      - check_type: test_passes
+        check_value: uv run pytest tests/unit/runtime/test_memory_runtime_timeout_settings.py -k "semantic
+          and health" -q -n 0
+        cwd: ${OMNI_HOME}/omnimemory
+  - id: dod-omn28693-descriptor-limits
+    description: "The descriptor limit tests pass at the head and fail at the merge base."
+    source: manual
+    binds_ac:
+      - AC2
+    checks:
+      - check_type: test_passes
+        check_value: uv run pytest tests/unit -k "semantic_compute_policy_config and descriptor" -q -n
+          0
+        cwd: ${OMNI_HOME}/omnimemory
+  - id: dod-omn28693-integration-proof
+    description: "Run the health check timeout tests at the pushed revision on a lab worker. It binds
+      no criterion."
+    source: manual
+    execution_scope: local_done_gate
+    checks:
+      - check_type: command
+        check_value: 'env PYTHONDONTWRITEBYTECODE=1 onex lab-work run --bus-lane dev --repo OmniNode-ai/omnimemory
+          --sha "$(git rev-parse HEAD)" --lane dod-integration-proof-28693 --kind test -- env PYTHONDONTWRITEBYTECODE=1
+          uv run --frozen pytest tests/unit/runtime/test_memory_runtime_timeout_settings.py -q -n 0 -p
+          no:cacheprovider'
+        cwd: .
