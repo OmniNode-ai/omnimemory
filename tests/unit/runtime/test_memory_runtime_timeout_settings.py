@@ -109,3 +109,16 @@ class TestSemanticHealthCheckTimeout:
     ) -> None:
         monkeypatch.setenv("OMNIMEMORY_SEMANTIC_HEALTH_CHECK_TIMEOUT_SECONDS", "3.5")
         assert ModelSemanticComputePolicyConfig().health_check_timeout_seconds == 3.5
+
+    @pytest.mark.parametrize("value", ["0", "-1", "nan", "inf", "-inf"])
+    def test_health_check_timeout_overlay_outside_limits_fails(
+        self, monkeypatch: pytest.MonkeyPatch, value: str
+    ) -> None:
+        monkeypatch.setenv("OMNIMEMORY_SEMANTIC_HEALTH_CHECK_TIMEOUT_SECONDS", value)
+        with pytest.raises(ValidationError, match="health_check_timeout_seconds"):
+            ModelSemanticComputePolicyConfig()
+
+    @pytest.mark.parametrize("value", [float("nan"), float("inf")])
+    def test_health_check_timeout_passed_non_finite_fails(self, value: float) -> None:
+        with pytest.raises(ValidationError, match="health_check_timeout_seconds"):
+            ModelSemanticComputePolicyConfig(health_check_timeout_seconds=value)
