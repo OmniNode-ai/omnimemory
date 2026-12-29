@@ -12,15 +12,23 @@ from __future__ import annotations
 
 import importlib.resources
 from collections.abc import Callable
-from typing import Self
+from typing import Annotated, Self
 
 import yaml
 from omnibase_core.overlays.contract_env_ref import expand_contract_env_refs
-from pydantic import BaseModel, ConfigDict, Field, model_validator
+from pydantic import (
+    BaseModel,
+    ConfigDict,
+    Field,
+    StringConstraints,
+    model_validator,
+)
 
 from ...enums.enum_entity_extraction_mode import EnumEntityExtractionMode
 
 _NODE_PACKAGE = "omnimemory.nodes.node_semantic_analyzer_compute"
+
+_ModelName = Annotated[str, StringConstraints(min_length=1)]
 
 
 def _descriptor_value(name: str) -> str:
@@ -83,6 +91,7 @@ class ModelSemanticComputePolicyConfig(BaseModel):
     model_config = ConfigDict(
         extra="forbid",
         frozen=True,
+        validate_default=True,
     )
 
     # =========================================================================
@@ -131,6 +140,7 @@ class ModelSemanticComputePolicyConfig(BaseModel):
     health_check_timeout_seconds: float = Field(
         default_factory=_descriptor_seconds("health_check_timeout_seconds"),
         gt=0.0,
+        allow_inf_nan=False,
         description="Timeout of one provider health check in seconds, from the node contract descriptor",
     )
 
@@ -254,23 +264,25 @@ class ModelSemanticComputePolicyConfig(BaseModel):
     # Model/Provider Constraints
     # =========================================================================
 
-    allowed_embedding_models: list[str] = Field(
+    allowed_embedding_models: list[_ModelName] = Field(
         default_factory=_descriptor_models("allowed_embedding_models"),
         description="List of allowed embedding model identifiers",
     )
 
     default_embedding_model: str = Field(
         default_factory=_descriptor_model("default_embedding_model"),
+        min_length=1,
         description="Default embedding model to use",
     )
 
-    allowed_llm_models: list[str] = Field(
+    allowed_llm_models: list[_ModelName] = Field(
         default_factory=_descriptor_models("allowed_llm_models"),
         description="List of allowed LLM model identifiers",
     )
 
     default_llm_model: str = Field(
         default_factory=_descriptor_model("default_llm_model"),
+        min_length=1,
         description="Default LLM model for semantic analysis",
     )
 
