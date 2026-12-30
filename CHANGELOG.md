@@ -1,3 +1,15 @@
+## v0.18.26 (2026-12-30)
+
+### Release
+- Cut omnimemory from dev at 0.18.26 by the scheduled release train.
+- 3 release-relevant commit(s) merged since v0.18.25.
+- Opened by the release train, which cuts only when the repo's declared lab-evidence premise holds for the exact candidate commit.
+
+### Included Since v0.18.25
+- chore: move the omnibase_core pin to dev-20261229235805-4deb63acedea (#781)
+- fix: name the unset embedding URL and drop lab host names (#780)
+- fix: refuse a semantic health check timeout outside its limits (#779)
+
 ## v0.18.25 (2026-12-26)
 
 ### Release
