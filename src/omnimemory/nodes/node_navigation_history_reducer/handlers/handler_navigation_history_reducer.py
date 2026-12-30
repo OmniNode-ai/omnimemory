@@ -460,6 +460,13 @@ class HandlerNavigationHistoryWriter:
             Exception: If the embedding service returns an error or the
                 response does not contain a valid embedding.
         """
+        if not self._embedding_url:
+            raise ValueError(
+                "No embedding endpoint is configured. Set LLM_EMBEDDING_URL, or "
+                "supply a node_navigation_history_reducer overlay with "
+                "embedding_url under a root listed in ONEX_SKILL_OVERLAY_ROOTS."
+            )
+
         import httpx as _httpx  # omnimemory-http-exempt: Phase 2 handler; local import to satisfy static scan; Phase 3 will inject via adapter (OMN-2584)  # transport-import-ok node-purity-ok: Phase-2 handler httpx; Phase-3 DI debt OMN-2584
 
         async with _httpx.AsyncClient(

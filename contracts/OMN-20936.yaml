@@ -1,6 +1,7 @@
 ---
 schema_version: "1.0.0"
 ticket_id: "OMN-20936"
+delivers: ["AC1", "AC2"]
 title: "omniintelligence and omnimemory endpoint defaults move to the private overlay"
 summary: "The lab embedding endpoint leaves omnimemory: runtime/plugin.py no longer defaults LLM_EMBEDDING_URL
   to a private-network address. The navigation history reducer's embedding URL comes from LLM_EMBEDDING_URL,
@@ -53,3 +54,33 @@ dod_evidence:
         check_value: "uv run pytest tests/unit/runtime/test_navigation_embedding_url_omn20936.py -q"
         cwd: "${OMNI_HOME}/omnimemory"
     binds_ac: ["AC2"]
+  - id: "dod-omn20936-ac1-no-lab-host-in-prose"
+    description: "The four lines the gate's deployment-config class still refused here name no lab host."
+    source: "manual"
+    checks:
+      - check_type: "command"
+        check_value: "test -f architecture-handshakes/validator-requirements.yaml && ! grep -nE '(^|[^0-9])\\.20[01]([^0-9]|$)|host
+          h[0-9]{3}' architecture-handshakes/validator-requirements.yaml contracts/OMN-25507.yaml"
+        cwd: "${OMNI_HOME}/omnimemory"
+    binds_ac: ["AC1"]
+  - id: "dod-omn20936-ac2-unset-endpoint-refused-by-name"
+    description: "With no embedding endpoint the writer's embed call refuses, naming LLM_EMBEDDING_URL
+      and ONEX_SKILL_OVERLAY_ROOTS."
+    source: "manual"
+    checks:
+      - check_type: "test_passes"
+        check_value: "uv run pytest tests/unit/nodes/test_navigation_embedding_refusal_omn20936.py -q"
+        cwd: "${OMNI_HOME}/omnimemory"
+    binds_ac: ["AC2"]
+  - id: "dod-omn20936-integration-proof"
+    description: "Run the endpoint refusal and resolution tests at the pushed revision on a lab worker.
+      It binds no criterion."
+    source: "manual"
+    execution_scope: "local_done_gate"
+    checks:
+      - check_type: "command"
+        check_value: 'env PYTHONDONTWRITEBYTECODE=1 onex lab-work run --bus-lane dev --repo OmniNode-ai/omnimemory
+          --sha "$(git rev-parse HEAD)" --lane dod-integration-proof-20936 --kind test -- env PYTHONDONTWRITEBYTECODE=1
+          uv run --frozen pytest tests/unit/nodes/test_navigation_embedding_refusal_omn20936.py tests/unit/runtime/test_navigation_embedding_url_omn20936.py
+          -q -n 0 -p no:cacheprovider'
+        cwd: "."
