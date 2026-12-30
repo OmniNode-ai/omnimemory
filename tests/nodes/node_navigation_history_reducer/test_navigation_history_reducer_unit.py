@@ -404,7 +404,9 @@ class TestHandlerNavigationHistoryWriterUnit:
 
     @pytest.mark.asyncio
     async def test_embed_text_parses_response(self) -> None:
-        writer = HandlerNavigationHistoryWriter(settings=_SETTINGS)
+        writer = HandlerNavigationHistoryWriter(
+            embedding_url="http://embed.example.test/v1/embeddings", settings=_SETTINGS
+        )
         fake_vector = [0.1, 0.2, 0.3]
         fake_response_json = {"data": [{"embedding": fake_vector}]}
 
@@ -425,7 +427,9 @@ class TestHandlerNavigationHistoryWriterUnit:
 
     @pytest.mark.asyncio
     async def test_embed_text_raises_on_bad_response(self) -> None:
-        writer = HandlerNavigationHistoryWriter(settings=_SETTINGS)
+        writer = HandlerNavigationHistoryWriter(
+            embedding_url="http://embed.example.test/v1/embeddings", settings=_SETTINGS
+        )
 
         with patch("httpx.AsyncClient") as mock_client_class:
             mock_client = AsyncMock()

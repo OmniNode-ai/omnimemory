@@ -105,7 +105,7 @@ dod_evidence:
   - id: dod-omn25507-ac4-lab-and-terminal
     description: "OPEN in this contract: a hosted runner reads neither the PR body nor the ledger, so
       a verifier lane reads both. Read by the lane that wrote this binding from the PR watcher state:
-      the PR body carries a line starting Lab: (host h051, lane cause5-2049), and the TERMINAL of lane
+      the PR body carries a line starting Lab: (a lab host, lane cause5-2049), and the TERMINAL of lane
       cause5-0111 (2026-11-18T01:47:32Z) names head 1a2d4059b55f021978b958f9344b1c81556a2f97. The check
       pins that this contract names the ticket and that the pin it binds is in pyproject.toml."
     source: manual

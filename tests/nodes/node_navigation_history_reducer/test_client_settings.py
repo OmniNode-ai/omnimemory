@@ -117,7 +117,10 @@ async def test_writer_clients_receive_injected_settings() -> None:
         embedding_http_timeout_seconds=17.0,
     )
     writer = module.HandlerNavigationHistoryWriter(
-        qdrant_host="qdrant.test", qdrant_port=6333, settings=settings
+        qdrant_host="qdrant.test",
+        qdrant_port=6333,
+        embedding_url="http://embed.example.test/v1/embeddings",
+        settings=settings,
     )
 
     with patch("asyncpg.create_pool", new=AsyncMock(return_value=MagicMock())) as pool:
