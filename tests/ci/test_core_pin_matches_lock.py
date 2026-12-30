@@ -4,25 +4,34 @@
 """OMN-25507: the omnibase-core source names one revision everywhere.
 
 pyproject.toml, uv.lock and the check-handshake workflow must all name the
-dev-20261225082526-7225d4e68f40 tag. The lock additionally records the
+dev-20261229235805-4deb63acedea tag. The ci.yml and .pre-commit-config.yaml
+dev-merge tag references are checked too. The lock additionally records the
 resolved commit, which the handshake workflow checks out by raw sha, so the
 three references are only consistent when the sha extends the tag suffix.
 """
 
 from __future__ import annotations
 
+import re
 import tomllib
 from pathlib import Path
 
 import pytest
+import yaml
 
 pytestmark = pytest.mark.unit
 
 REPO_ROOT = Path(__file__).resolve().parents[2]
 
-EXPECTED_CORE_TAG = "dev-20261225082526-7225d4e68f40"
+EXPECTED_CORE_TAG = "dev-20261229235805-4deb63acedea"
 CORE_GIT_URL = "https://github.com/OmniNode-ai/omnibase_core.git"
 EXPECTED_CORE_GIT = f"{CORE_GIT_URL}?tag={EXPECTED_CORE_TAG}"
+CORE_DEV_TAG_RE = re.compile(r"omnibase_core[^\s\"'@]*@(dev-\d{14}-[0-9a-f]{12})")
+CORE_REPO_URL = "https://github.com/OmniNode-ai/omnibase_core"
+
+
+def _core_dev_tags(text: str) -> list[str]:
+    return CORE_DEV_TAG_RE.findall(text)
 
 
 def _load_lock() -> dict:
@@ -91,4 +100,31 @@ def test_handshake_workflow_pins_the_same_commit() -> None:
     ]
     assert f"ref: {commit}" in ref_lines, (
         f"check-handshake.yml has no 'ref: {commit}' line; found {ref_lines}"
+    )
+
+
+def test_ci_workflow_core_dev_tags_name_the_expected_tag() -> None:
+    workflow = (REPO_ROOT / ".github/workflows/ci.yml").read_text(encoding="utf-8")
+    tags = _core_dev_tags(workflow)
+    assert tags, "ci.yml has no omnibase_core dev-merge tag references"
+    assert all(tag == EXPECTED_CORE_TAG for tag in tags), (
+        f"ci.yml omnibase_core dev-merge tags differ from {EXPECTED_CORE_TAG}: {tags}"
+    )
+
+
+def test_pre_commit_core_dev_tags_name_the_expected_tag() -> None:
+    path = REPO_ROOT / ".pre-commit-config.yaml"
+    text = path.read_text(encoding="utf-8")
+    config = yaml.safe_load(text)
+    revs = [
+        entry["rev"] for entry in config["repos"] if entry.get("repo") == CORE_REPO_URL
+    ]
+    tags = _core_dev_tags(text)
+    assert revs, "no omnibase_core repos in .pre-commit-config.yaml"
+    assert tags, ".pre-commit-config.yaml has no omnibase_core dev-merge tag references"
+    assert all(rev == EXPECTED_CORE_TAG for rev in revs), (
+        f".pre-commit-config.yaml omnibase_core revs differ from {EXPECTED_CORE_TAG}: {revs}"
+    )
+    assert all(tag == EXPECTED_CORE_TAG for tag in tags), (
+        f".pre-commit-config.yaml omnibase_core dev-merge tags differ from {EXPECTED_CORE_TAG}: {tags}"
     )

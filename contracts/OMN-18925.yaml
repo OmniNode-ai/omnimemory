@@ -1,0 +1,33 @@
+---
+schema_version: "1.0.0"
+ticket_id: OMN-18925
+title: omnimemory names omnibase-core dev-20261229235805-4deb63acedea
+summary: >-
+  omnimemory's omnibase-core source tag, uv.lock record, pre-commit hook revs, ci.yml core references
+  and check-handshake ref move to dev-20261229235805-4deb63acedea, so an omnimemory dev tag cut after
+  this change locks the core tag omnimarket needs next. It delivers AC63 of the ticket and no other criterion.
+is_seam_ticket: false
+interface_change: false
+interfaces_touched: []
+delivers:
+  - AC63
+requirements:
+  - id: req-omn18925-memory-core-tag-4deb63ac
+    statement: "omnimemory's omnibase-core source tag, its uv.lock record, its ci.yml and pre-commit dev-tag
+      references and the check-handshake ref name dev-20261229235805-4deb63acedea (commit 4deb63acedea00abbb0fd632060b8043742aebea)."
+    acceptance:
+      - id: AC63
+        statement: "isolated: omnimemory names omnibase_core dev-20261229235805-4deb63acedea in its project
+          source, its lock record, its handshake ref and every core dev-merge tag of its ci workflow and
+          pre-commit config -- falsifier: uv run pytest tests/ci/test_core_pin_matches_lock.py -q in omnimemory
+          fails at the merge base and passes on the change"
+dod_evidence:
+  - id: dod-omn18925-memory-core-tag-4deb63ac
+    description: "The core pin tests pass at the head and fail at the merge base, which names dev-20261225082526-7225d4e68f40."
+    source: manual
+    binds_ac:
+      - AC63
+    checks:
+      - check_type: test_passes
+        check_value: uv run --frozen pytest -q -n 0 tests/ci/test_core_pin_matches_lock.py tests/ci/test_public_runner_placement_omn19998.py
+        cwd: ${OMNI_HOME}/omnimemory
